@@ -20,7 +20,7 @@
 安裝指令碼會從 [GitHub releases](https://github.com/nabi-lang/nabi/releases) 下載適合你平台的工具鏈，用該版本的 `SHA256SUMS` 驗證，再解壓縮到 `~/.nabi`。如果 `PATH` 上有 `minisign`，它會先用發行金鑰驗證 `SHA256SUMS.minisig`；沒有的話，`SHA256SUMS` 只經由 HTTPS 取得，指令碼會說明如何手動驗證簽章。任何一項不符都不會安裝。
 
 ```bash
-curl -fsSL https://nabi.sh | sh
+curl --proto '=https' --tlsv1.2 -sSf https://nabi.sh | sh
 ```
 
 在 Windows 上，請在 PowerShell 中執行下面的指令。它會安裝到 `%USERPROFILE%\.nabi`，並把其中的 `bin` 加入你的使用者 `PATH`。
@@ -274,7 +274,7 @@ List<i64>
 
 ## 小結
 
-- 用 `curl -fsSL https://nabi.sh | sh` 安裝到 `~/.nabi`（Windows 上用 `install.ps1`）。指令碼會把 `~/.nabi/bin` 加入 `PATH`，並安裝 shell 自動補全。
+- 用 `curl --proto '=https' --tlsv1.2 -sSf https://nabi.sh | sh` 安裝到 `~/.nabi`（Windows 上用 `install.ps1`）。指令碼會把 `~/.nabi/bin` 加入 `PATH`，並安裝 shell 自動補全。
 - `nabi new name` 會建立 `nabi.nabion` 和 `src/main.nabi`；`nabi run` 會建置並執行。
 - `src/main.nabi` 的頂層陳述式就是程式。也可以使用 `fn main()`。
 - `nabi run file.nabi` 執行指令碼；單獨執行 `nabi` 會啟動 REPL。

@@ -37,7 +37,7 @@ jobs:
       - name: Install Nabi
         run: |
           v=$(curl -fsSL https://github.com/nabi-lang/nabi/releases/latest/download/nabi-version)
-          curl -fsSL https://nabi.sh | NABI_NO_MODIFY_PATH=1 sh -s -- -q --version "$v"
+          curl --proto '=https' --tlsv1.2 -sSf https://nabi.sh | NABI_NO_MODIFY_PATH=1 sh -s -- -q --version "$v"
           echo "$HOME/.nabi/bin" >> "$GITHUB_PATH"
 
       - name: Check the tag, tests and publish dry run
