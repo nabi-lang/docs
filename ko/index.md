@@ -4,7 +4,7 @@
 # Nabi 문서
 
 <div class="lead">Nabi의 가이드, 예제, 언어 참조와 표준 라이브러리입니다. 위 메뉴에서 고른 버전의 문서입니다.</div>
-<div class="install"><pre><code>curl -fsSL https://nabi.sh | sh</code></pre><p>macOS, Linux, FreeBSD용입니다. Windows에서는 <a href="learn/01-getting-started.html#설치-스크립트">install.ps1</a>을 씁니다.</p></div>
+<div class="install"><pre><code>curl --proto '=https' --tlsv1.2 -sSf https://nabi.sh | sh</code></pre><p>macOS, Linux, FreeBSD용입니다. Windows에서는 <a href="learn/01-getting-started.html#설치-스크립트">install.ps1</a>을 씁니다.</p></div>
 </div>
 
 <div class="cards">

@@ -20,7 +20,7 @@ Release archives are built for macOS arm64, Linux x86_64 and arm64 (both glibc a
 The install script downloads the toolchain for your platform from the [GitHub releases](https://github.com/nabi-lang/nabi/releases), checks it against the release's `SHA256SUMS`, and unpacks it into `~/.nabi`. When `minisign` is on your `PATH`, it first checks `SHA256SUMS.minisig` against the release key; without it, `SHA256SUMS` comes over HTTPS only, and the script says how to check the signature by hand. A mismatch installs nothing.
 
 ```bash
-curl -fsSL https://nabi.sh | sh
+curl --proto '=https' --tlsv1.2 -sSf https://nabi.sh | sh
 ```
 
 On Windows, run this in PowerShell. It installs into `%USERPROFILE%\.nabi` and adds its `bin` to your user `PATH`.
@@ -274,7 +274,7 @@ List<i64>
 
 ## Summary
 
-- Install into `~/.nabi` with `curl -fsSL https://nabi.sh | sh` (`install.ps1` on Windows). The script puts `~/.nabi/bin` on `PATH` and installs shell completion.
+- Install into `~/.nabi` with `curl --proto '=https' --tlsv1.2 -sSf https://nabi.sh | sh` (`install.ps1` on Windows). The script puts `~/.nabi/bin` on `PATH` and installs shell completion.
 - `nabi new name` creates `nabi.nabion` and `src/main.nabi`; `nabi run` builds and runs.
 - The top-level statements of `src/main.nabi` are the program. You can also use `fn main()`.
 - `nabi run file.nabi` runs a script; `nabi` alone starts the REPL.

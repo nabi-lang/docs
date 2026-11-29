@@ -20,7 +20,7 @@
 安装脚本从 [GitHub releases](https://github.com/nabi-lang/nabi/releases) 下载适合你平台的工具链，用该版本的 `SHA256SUMS` 校验后解压到 `~/.nabi`。如果 `PATH` 中有 `minisign`，它会先用发布密钥验证 `SHA256SUMS.minisig`；没有时，`SHA256SUMS` 只经由 HTTPS 获取，脚本会说明如何手动验证签名。任何一项不符都不会安装。
 
 ```bash
-curl -fsSL https://nabi.sh | sh
+curl --proto '=https' --tlsv1.2 -sSf https://nabi.sh | sh
 ```
 
 在 Windows 上，在 PowerShell 中运行下面的命令。它安装到 `%USERPROFILE%\.nabi`，并把其中的 `bin` 加入用户的 `PATH`。
@@ -274,7 +274,7 @@ List<i64>
 
 ## 小结
 
-- 用 `curl -fsSL https://nabi.sh | sh`（Windows 上用 `install.ps1`）安装到 `~/.nabi`。脚本把 `~/.nabi/bin` 加入 `PATH`，并安装 shell 补全。
+- 用 `curl --proto '=https' --tlsv1.2 -sSf https://nabi.sh | sh`（Windows 上用 `install.ps1`）安装到 `~/.nabi`。脚本把 `~/.nabi/bin` 加入 `PATH`，并安装 shell 补全。
 - `nabi new name` 创建 `nabi.nabion` 和 `src/main.nabi`；`nabi run` 构建并运行。
 - `src/main.nabi` 的顶层语句就是程序。也可以使用 `fn main()`。
 - `nabi run file.nabi` 运行脚本；单独运行 `nabi` 启动 REPL。

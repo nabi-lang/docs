@@ -4,7 +4,7 @@
 # Nabi Docs
 
 <div class="lead">The guide, examples, language reference and standard library of Nabi, for the version in the menu above.</div>
-<div class="install"><pre><code>curl -fsSL https://nabi.sh | sh</code></pre><p>macOS, Linux and FreeBSD. On Windows, use <a href="learn/01-getting-started.html#install-script">install.ps1</a>.</p></div>
+<div class="install"><pre><code>curl --proto '=https' --tlsv1.2 -sSf https://nabi.sh | sh</code></pre><p>macOS, Linux and FreeBSD. On Windows, use <a href="learn/01-getting-started.html#install-script">install.ps1</a>.</p></div>
 </div>
 
 <div class="cards">

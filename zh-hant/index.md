@@ -4,7 +4,7 @@
 # Nabi 文件
 
 <div class="lead">Nabi 的指南、範例、語言參考與標準函式庫，對應上方選單中選擇的版本。</div>
-<div class="install"><pre><code>curl -fsSL https://nabi.sh | sh</code></pre><p>適用於 macOS、Linux 和 FreeBSD。在 Windows 上，請使用 <a href="learn/01-getting-started.html#安裝指令碼">install.ps1</a>。</p></div>
+<div class="install"><pre><code>curl --proto '=https' --tlsv1.2 -sSf https://nabi.sh | sh</code></pre><p>適用於 macOS、Linux 和 FreeBSD。在 Windows 上，請使用 <a href="learn/01-getting-started.html#安裝指令碼">install.ps1</a>。</p></div>
 </div>
 
 <div class="cards">

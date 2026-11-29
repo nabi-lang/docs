@@ -20,7 +20,7 @@
 설치 스크립트는 [GitHub releases](https://github.com/nabi-lang/nabi/releases)에서 플랫폼에 맞는 toolchain을 내려받아 릴리스의 `SHA256SUMS`로 검증하고 `~/.nabi`에 풉니다. `PATH`에 `minisign`이 있으면 먼저 `SHA256SUMS.minisig`를 릴리스 키로 검증합니다. 없으면 `SHA256SUMS`는 HTTPS로만 받아 오고, 스크립트가 서명을 직접 검증하는 방법을 알려 줍니다. 하나라도 맞지 않으면 아무것도 설치하지 않습니다.
 
 ```bash
-curl -fsSL https://nabi.sh | sh
+curl --proto '=https' --tlsv1.2 -sSf https://nabi.sh | sh
 ```
 
 Windows에서는 PowerShell에서 다음을 실행합니다. `%USERPROFILE%\.nabi`에 설치하고, 그 아래 `bin`을 사용자 `PATH`에 추가합니다.
@@ -274,7 +274,7 @@ List<i64>
 
 ## 정리
 
-- `curl -fsSL https://nabi.sh | sh`(Windows는 `install.ps1`)로 `~/.nabi`에 설치합니다. 스크립트는 `~/.nabi/bin`을 `PATH`에 넣고 셸 자동 완성을 설치합니다.
+- `curl --proto '=https' --tlsv1.2 -sSf https://nabi.sh | sh`(Windows는 `install.ps1`)로 `~/.nabi`에 설치합니다. 스크립트는 `~/.nabi/bin`을 `PATH`에 넣고 셸 자동 완성을 설치합니다.
 - `nabi new name`은 `nabi.nabion`과 `src/main.nabi`를 만들고, `nabi run`은 빌드한 뒤 실행합니다.
 - `src/main.nabi`의 최상위 문이 프로그램입니다. `fn main()`을 쓸 수도 있습니다.
 - `nabi run file.nabi`는 스크립트를 실행하고, 인자 없는 `nabi`는 REPL을 시작합니다.
