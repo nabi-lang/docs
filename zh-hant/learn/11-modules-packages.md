@@ -308,10 +308,10 @@ Package { name: "app", version: "0.1.0", deps: {
 
 套件只看得到自己的相依套件，而且使用的是它自己給的名稱。這裡 `j5::..` 是 `json5`，而 `json5::..` 什麼都不是，即使建置中的另一個套件以這個名稱相依於 `json5` 也一樣。當相依套件的名稱同時也是子模組的名稱時，`name::..` 會同時代表兩者，因此這是錯誤：相依套件請寫 `::name::..`，模組請寫 `pkg::name::..`，或用 `package:` 為相依套件改名。
 
-單純的需求永遠指向預設登錄庫的索引。若要從鏡像站取得該索引，請把鏡像站寫在 `~/.nabi/sources.nabion` 中；`nabi.lock` 仍然記錄預設登錄庫的索引，所以不論有沒有鏡像站，鎖定檔都一樣。
+單純的需求永遠指向預設登錄庫的索引。若要從鏡像站取得該索引，請把鏡像站寫在 `~/.nabi/sources.nabion` 中（Nabi 專案在 `https://dist.nabi-lang.org/packages-index` 提供一個鏡像站，供 GitHub 緩慢或無法連線的地區使用）；`nabi.lock` 仍然記錄預設登錄庫的索引，所以不論有沒有鏡像站，鎖定檔都一樣。
 
 ```nabion
-Sources { replace: { "https://github.com/nabi-lang/packages-index": "https://mirror.example.com/packages-index" } }
+Sources { replace: { "https://github.com/nabi-lang/packages-index": "https://dist.nabi-lang.org/packages-index" } }
 ```
 
 登錄庫會保存每個已發布版本的封存檔，`nabi` 會下載它（`Downloading json 0.2.0`），並以索引核對它的 SHA-256，所以即使套件的 git 儲存庫消失了，套件仍然能用。只有在登錄庫沒有封存檔時，`nabi` 才會去取得套件的 git 儲存庫。

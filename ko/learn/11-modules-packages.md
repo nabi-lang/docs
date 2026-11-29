@@ -308,10 +308,10 @@ Package { name: "app", version: "0.1.0", deps: {
 
 패키지는 자기 의존성만, 자기가 붙인 이름으로 봅니다. 여기서 `j5::..`는 `json5`이고, 빌드의 다른 패키지가 `json5`를 그 이름으로 의존하더라도 `json5::..`는 아무것도 아닙니다. 의존성의 이름이 자식 모듈의 이름이기도 하면 `name::..`가 둘 다를 뜻하므로 에러입니다. 의존성은 `::name::..`, 모듈은 `pkg::name::..`로 쓰거나, `package:`로 의존성의 이름을 바꿉니다.
 
-버전 요구만 적은 의존성은 언제나 기본 레지스트리의 index를 뜻합니다. 그 index를 미러에서 받으려면 `~/.nabi/sources.nabion`에 미러를 적습니다. `nabi.lock`에는 그대로 기본 레지스트리의 index가 적히므로, 미러를 쓰든 안 쓰든 lock은 같습니다.
+버전 요구만 적은 의존성은 언제나 기본 레지스트리의 index를 뜻합니다. 그 index를 미러에서 받으려면 `~/.nabi/sources.nabion`에 미러를 적습니다(GitHub이 느리거나 막힌 곳을 위해 Nabi 프로젝트가 `https://dist.nabi-lang.org/packages-index`에 미러를 둡니다). `nabi.lock`에는 그대로 기본 레지스트리의 index가 적히므로, 미러를 쓰든 안 쓰든 lock은 같습니다.
 
 ```nabion
-Sources { replace: { "https://github.com/nabi-lang/packages-index": "https://mirror.example.com/packages-index" } }
+Sources { replace: { "https://github.com/nabi-lang/packages-index": "https://dist.nabi-lang.org/packages-index" } }
 ```
 
 레지스트리는 게시된 버전마다 아카이브를 보관합니다. `nabi`는 그 아카이브를 받고(`Downloading json 0.2.0`) SHA-256을 index와 대조하므로, 패키지의 git 저장소가 사라져도 패키지는 계속 쓸 수 있습니다. 레지스트리에 아카이브가 없을 때만 `nabi`가 패키지의 git 저장소를 가져옵니다.

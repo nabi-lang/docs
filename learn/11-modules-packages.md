@@ -308,10 +308,10 @@ Package { name: "app", version: "0.1.0", deps: {
 
 A package sees only its own dependencies, under the names it gives them. Here `j5::..` is `json5`, and `json5::..` is nothing, even when another package in the build depends on `json5` under that name. When a dependency's name is also the name of a child module, `name::..` would mean both, so it is an error: write `::name::..` for the dependency or `pkg::name::..` for the module, or rename the dependency with `package:`.
 
-A bare requirement always means the default registry's index. To fetch that index from a mirror, put the mirror in `~/.nabi/sources.nabion`; `nabi.lock` still names the default registry's index, so the lock stays the same with or without the mirror.
+A bare requirement always means the default registry's index. To fetch that index from a mirror, put the mirror in `~/.nabi/sources.nabion` (the Nabi project keeps one at `https://dist.nabi-lang.org/packages-index`, for places where GitHub is slow or blocked); `nabi.lock` still names the default registry's index, so the lock stays the same with or without the mirror.
 
 ```nabion
-Sources { replace: { "https://github.com/nabi-lang/packages-index": "https://mirror.example.com/packages-index" } }
+Sources { replace: { "https://github.com/nabi-lang/packages-index": "https://dist.nabi-lang.org/packages-index" } }
 ```
 
 The registry keeps an archive of every published version, and `nabi` downloads that (`Downloading json 0.2.0`) and checks its SHA-256 against the index, so a package keeps working even if its git repository goes away. Only when the registry has no archive does `nabi` fetch the package's git repository.

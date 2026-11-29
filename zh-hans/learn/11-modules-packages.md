@@ -308,10 +308,10 @@ Package { name: "app", version: "0.1.0", deps: {
 
 一个包只能看到它自己的依赖，并且用的是它给这些依赖起的名称。这里 `j5::..` 是 `json5`，而 `json5::..` 什么也不是，即使构建中的另一个包以这个名称依赖 `json5`。依赖的名称同时也是某个子模块的名称时，`name::..` 会有两种含义，因此是错误：依赖写 `::name::..`，模块写 `pkg::name::..`，或者用 `package:` 重命名依赖。
 
-单独的版本要求总是指默认注册表的索引。要从镜像获取该索引，把镜像写进 `~/.nabi/sources.nabion`；`nabi.lock` 仍然记录默认注册表的索引，所以无论是否使用镜像，锁文件都保持不变。
+单独的版本要求总是指默认注册表的索引。要从镜像获取该索引，把镜像写进 `~/.nabi/sources.nabion`（Nabi 项目在 `https://dist.nabi-lang.org/packages-index` 提供一个镜像，供 GitHub 缓慢或无法访问的地区使用）；`nabi.lock` 仍然记录默认注册表的索引，所以无论是否使用镜像，锁文件都保持不变。
 
 ```nabion
-Sources { replace: { "https://github.com/nabi-lang/packages-index": "https://mirror.example.com/packages-index" } }
+Sources { replace: { "https://github.com/nabi-lang/packages-index": "https://dist.nabi-lang.org/packages-index" } }
 ```
 
 注册表保存每个已发布版本的压缩包，`nabi` 下载它（`Downloading json 0.2.0`）并对照索引检查其 SHA-256，所以即使包的 git 仓库消失了，包也能继续使用。只有注册表没有压缩包时，`nabi` 才会获取包的 git 仓库。
