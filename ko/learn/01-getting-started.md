@@ -44,7 +44,7 @@ powershell -ExecutionPolicy Bypass -c "irm https://nabi.sh/install.ps1 | iex"
 
 방금 설치한 toolchain이 기본값이 됩니다. `~/.nabi/bin`의 네 실행 파일은 **프록시**입니다. 실제 일은 활성 toolchain에 있는 같은 이름의 실행 파일이 합니다. 그래서 여러 toolchain을 나란히 설치해 두고 하나를 골라 쓸 수 있습니다. rustup과 같은 방식입니다. 프록시는 언제나 설치된 toolchain 중 가장 새것에서 복사합니다. 가장 새 toolchain은 이전 toolchain들의 구조를 모두 알기 때문입니다. 그래서 이전 toolchain을 기본값으로 바꿔도 프록시는 그대로 둡니다.
 
-스크립트는 `~/.nabi/bin`을 `PATH`에도 넣습니다. `~/.nabi/env`(와 `~/.nabi/env.fish`)를 만들고, `~/.zshenv`, `~/.bashrc`, `~/.profile` 같은 셸 시작 파일이 이 파일을 읽게 합니다. fish용으로는 `~/.config/fish/conf.d/nabi.fish`를 추가합니다. 바꾼 파일은 모두 이름을 출력합니다.
+스크립트는 `~/.nabi/bin`을 `PATH`에도 넣습니다. `~/.nabi/env`(와 `~/.nabi/env.fish`, `~/.nabi/env.csh`)를 만들고, `~/.zshenv`, `~/.bashrc`, `~/.profile` 같은 셸 시작 파일이 이 파일을 읽게 합니다. fish용으로는 `~/.config/fish/conf.d/nabi.fish`를 추가하고, csh와 tcsh는 `~/.tcshrc`나 `~/.cshrc`에서 `env.csh`를 읽게 합니다. 바꾼 파일은 모두 이름을 출력합니다.
 
 ```text
  Downloading nabi 0.1.3 (aarch64-apple-darwin)
@@ -55,6 +55,7 @@ powershell -ExecutionPolicy Bypass -c "irm https://nabi.sh/install.ps1 | iex"
 A new shell finds nabi on PATH; to use it in this one, run:
   . "$HOME/.nabi/env"            (sh, bash, zsh)
   source "$HOME/.nabi/env.fish"  (fish)
+  source "$HOME/.nabi/env.csh"   (csh, tcsh)
 
 Next steps:
   nabi --version

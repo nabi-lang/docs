@@ -44,7 +44,7 @@ You can change the install location with the `NABI_HOME` environment variable (d
 
 The toolchain you just installed becomes the default. The four executables in `~/.nabi/bin` are **proxies**: the real work is done by the executable of the same name in the active toolchain. This lets you install several toolchains side by side and pick one (the same approach as rustup). The proxies are always copies from the newest installed toolchain, which knows how every older one is laid out, so making an older toolchain the default leaves them as they are.
 
-The script also puts `~/.nabi/bin` on your `PATH`. It writes `~/.nabi/env` (and `~/.nabi/env.fish`), loads it from your shell's startup files such as `~/.zshenv`, `~/.bashrc` or `~/.profile`, and adds `~/.config/fish/conf.d/nabi.fish` for fish. It names every file it changed:
+The script also puts `~/.nabi/bin` on your `PATH`. It writes `~/.nabi/env` (and `~/.nabi/env.fish`, `~/.nabi/env.csh`), loads it from your shell's startup files such as `~/.zshenv`, `~/.bashrc` or `~/.profile`, adds `~/.config/fish/conf.d/nabi.fish` for fish, and loads `env.csh` from `~/.tcshrc` or `~/.cshrc` for csh and tcsh. It names every file it changed:
 
 ```text
  Downloading nabi 0.1.3 (aarch64-apple-darwin)
@@ -55,6 +55,7 @@ The script also puts `~/.nabi/bin` on your `PATH`. It writes `~/.nabi/env` (and 
 A new shell finds nabi on PATH; to use it in this one, run:
   . "$HOME/.nabi/env"            (sh, bash, zsh)
   source "$HOME/.nabi/env.fish"  (fish)
+  source "$HOME/.nabi/env.csh"   (csh, tcsh)
 
 Next steps:
   nabi --version
