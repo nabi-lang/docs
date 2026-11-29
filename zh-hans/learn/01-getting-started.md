@@ -44,7 +44,7 @@ powershell -ExecutionPolicy Bypass -c "irm https://nabi.sh/install.ps1 | iex"
 
 刚安装的工具链成为默认工具链。`~/.nabi/bin` 中的四个可执行文件是**代理**：实际工作由当前工具链中同名的可执行文件完成。这样就可以并排安装多个工具链并从中选择一个（与 rustup 的做法相同）。代理始终复制自已安装的最新工具链，它了解所有旧工具链的布局，因此把旧工具链设为默认时，代理保持不变。
 
-脚本还会把 `~/.nabi/bin` 加入 `PATH`。它写入 `~/.nabi/env`（以及 `~/.nabi/env.fish`），在 `~/.zshenv`、`~/.bashrc` 或 `~/.profile` 等 shell 启动文件中加载它，并为 fish 添加 `~/.config/fish/conf.d/nabi.fish`。它会列出修改过的每个文件：
+脚本还会把 `~/.nabi/bin` 加入 `PATH`。它写入 `~/.nabi/env`（以及 `~/.nabi/env.fish`、`~/.nabi/env.csh`），在 `~/.zshenv`、`~/.bashrc` 或 `~/.profile` 等 shell 启动文件中加载它，为 fish 添加 `~/.config/fish/conf.d/nabi.fish`，并为 csh 和 tcsh 在 `~/.tcshrc` 或 `~/.cshrc` 中加载 `env.csh`。它会列出修改过的每个文件：
 
 ```text
  Downloading nabi 0.1.3 (aarch64-apple-darwin)
@@ -55,6 +55,7 @@ powershell -ExecutionPolicy Bypass -c "irm https://nabi.sh/install.ps1 | iex"
 A new shell finds nabi on PATH; to use it in this one, run:
   . "$HOME/.nabi/env"            (sh, bash, zsh)
   source "$HOME/.nabi/env.fish"  (fish)
+  source "$HOME/.nabi/env.csh"   (csh, tcsh)
 
 Next steps:
   nabi --version
