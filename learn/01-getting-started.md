@@ -26,7 +26,7 @@ curl --proto '=https' --tlsv1.2 -sSf https://nabi.sh | sh
 On Windows, run this in PowerShell. It installs into `%USERPROFILE%\.nabi` and adds its `bin` to your user `PATH`.
 
 ```powershell
-powershell -ExecutionPolicy Bypass -c "irm https://nabi.sh/install.ps1 | iex"
+powershell -ExecutionPolicy Bypass -c "[Net.ServicePointManager]::SecurityProtocol = 'Tls12'; irm https://nabi.sh/install.ps1 | iex"
 ```
 
 `install.sh --version <v>` and `install.ps1 -Version <v>` pick a release by its exact version (`0.1.0`); without them you get the newest release.
