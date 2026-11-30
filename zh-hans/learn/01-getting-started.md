@@ -26,7 +26,7 @@ curl --proto '=https' --tlsv1.2 -sSf https://nabi.sh | sh
 在 Windows 上，在 PowerShell 中运行下面的命令。它安装到 `%USERPROFILE%\.nabi`，并把其中的 `bin` 加入用户的 `PATH`。
 
 ```powershell
-powershell -ExecutionPolicy Bypass -c "irm https://nabi.sh/install.ps1 | iex"
+powershell -ExecutionPolicy Bypass -c "[Net.ServicePointManager]::SecurityProtocol = 'Tls12'; irm https://nabi.sh/install.ps1 | iex"
 ```
 
 `install.sh --version <v>` 和 `install.ps1 -Version <v>` 按确切版本（`0.1.0`）选择一个版本；不加时安装最新版本。
