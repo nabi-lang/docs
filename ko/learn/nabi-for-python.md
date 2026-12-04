@@ -350,8 +350,6 @@ ababab
 | `C("h", 1)` | `C { host: "h", port: 1 }` |
 | `import m` / `from m import x` | `use m;` / `use m::x;` |
 
-이 Python 형태를 Nabi에 쓰면 빌드가 에러 하나로 멈추고, 그 help가 대신 쓸 Nabi 형태를 보여 줍니다: `and` / `or` / `not`, `is not`, `a if c else b`, `lambda`, 컴프리헨션(help가 반복자 체인을 써 줍니다), `elif`, `except T as e`, `with open(..) as f`, `assert c, m`, `for i, x in ..`, `""".."""`, `import math`와 `from m import x`, `pass`, `f(end="")`, `f"{x!r}"`, 함수로 부른 내장 함수(`len(xs)`, `str(x)`, `int(s)`), `Counter(xs)`와 `xs.most_common(n)`, `C("h", 1)`, `", ".join(xs)`, `s * 3`, truthiness(`if xs:`), `self` 없는 메서드.
-
 ## Python 모듈을 Nabi에서
 
 | Python | Nabi |

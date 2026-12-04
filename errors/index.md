@@ -26,7 +26,7 @@ Codes are numbered in the order they were added, from E0001 up with no gaps. Thi
 |------|------|-------|
 | [E0010](E0010.html) | `parse` | unexpected token |
 | [E0011](E0011.html) | `parse` | nesting too deep |
-| [E0012](E0012.html) | `parse` | syntax from another language |
+| [E0012](E0012.html) | `parse` | no longer reported |
 | [E0013](E0013.html) | `parse` | struct literal in a block head |
 | [E0014](E0014.html) | `parse` | modifiers out of order |
 | [E0015](E0015.html) | `parse` | doc comment documents nothing |

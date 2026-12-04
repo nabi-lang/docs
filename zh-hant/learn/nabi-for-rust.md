@@ -41,20 +41,6 @@ println(f"{words:?} {words.len()}");
 ["a", "bb", "ccc"] 3
 ```
 
-如果還是寫了 `mut`，建置會停下來，help 會告訴你把它拿掉：
-
-```text check=checks/rust-let-mut.nabi
-error[E0012]: Nabi has no `let mut`: variables are mutable by default
-  --> main.nabi:1:5
-   |
- 1 | let mut total = 0;
-   |     ^^^
-   |
-   = help: drop `mut`: `let total = ..;`
-```
-
-其他 Rust 寫法也會同樣讓建置停下來，而且每個 help 都會寫出對應的 Nabi 寫法：`&x` 和 `&mut x`、`&T` 和 `&mut self`、生命週期、`impl Trait`、`Box<dyn Trait>`、`Fn(i32) -> i32`、`move ||`、`println!`、`vec![..]`、`format!`、`macro_rules!`、`pub(crate)`、`crate::` 和 `super::`、`Vec`、`String` 和 `HashMap`、在 `throws` 函式中的 `Ok(x)` 和 `Err(e)`，以及對會擲回錯誤的呼叫使用 `.unwrap()`。一個錯誤只會產生一則錯誤訊息：`Rc::new(RefCell::new(x))` 只會回報一次，並附上完整的 Nabi 寫法（`Cell::new(x)`）。
-
 ## 記憶體：GC、值與控制代碼
 
 結構是值：指派、傳遞或從串列中讀出時都會複製，原本的值仍然可以使用。只有帶 `Drop` 的型別會移動（見下一節），所以重複使用之前不需要先 clone。要修改呼叫端結構的函式接受 `ref`，呼叫端也要寫 `ref`，讓讀者看得出哪些東西可能被修改。會修改接收者的方法接受 `ref self`，對應 `&mut self`；呼叫端不需要標記。單獨的 `self` 是一份複本，就像 Rust 中 `Copy` 型別上的 `self`。
