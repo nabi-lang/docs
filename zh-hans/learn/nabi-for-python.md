@@ -350,8 +350,6 @@ ababab
 | `C("h", 1)` | `C { host: "h", port: 1 }` |
 | `import m` / `from m import x` | `use m;` / `use m::x;` |
 
-在 Nabi 中写下以下任何一种 Python 形式，构建都会停在一个错误上，错误的帮助信息会给出应该写的 Nabi 形式：`and` / `or` / `not`、`is not`、`a if c else b`、`lambda`、推导式（帮助信息会写出对应的迭代器链）、`elif`、`except T as e`、`with open(..) as f`、`assert c, m`、`for i, x in ..`、`""".."""`、`import math` 和 `from m import x`、`pass`、`f(end="")`、`f"{x!r}"`、当作函数调用的内置函数（`len(xs)`、`str(x)`、`int(s)`）、`Counter(xs)` 和 `xs.most_common(n)`、`C("h", 1)`、`", ".join(xs)`、`s * 3`、真值判断（`if xs:`），以及不带 `self` 的方法。
-
 ## Nabi 中的 Python 模块
 
 | Python | Nabi |

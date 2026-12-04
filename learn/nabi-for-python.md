@@ -350,8 +350,6 @@ ababab
 | `C("h", 1)` | `C { host: "h", port: 1 }` |
 | `import m` / `from m import x` | `use m;` / `use m::x;` |
 
-Each of these Python forms, typed in Nabi, stops the build with one error whose help shows the Nabi form to write: `and` / `or` / `not`, `is not`, `a if c else b`, `lambda`, comprehensions (the help writes the iterator chain), `elif`, `except T as e`, `with open(..) as f`, `assert c, m`, `for i, x in ..`, `""".."""`, `import math` and `from m import x`, `pass`, `f(end="")`, `f"{x!r}"`, builtins called as functions (`len(xs)`, `str(x)`, `int(s)`), `Counter(xs)` and `xs.most_common(n)`, `C("h", 1)`, `", ".join(xs)`, `s * 3`, truthiness (`if xs:`) and a method without `self`.
-
 ## Python modules in Nabi
 
 | Python | Nabi |

@@ -41,20 +41,6 @@ println(f"{words:?} {words.len()}");
 ["a", "bb", "ccc"] 3
 ```
 
-如果仍然写了 `mut`，构建会停下，帮助信息会建议去掉它：
-
-```text check=checks/rust-let-mut.nabi
-error[E0012]: Nabi has no `let mut`: variables are mutable by default
-  --> main.nabi:1:5
-   |
- 1 | let mut total = 0;
-   |     ^^^
-   |
-   = help: drop `mut`: `let total = ..;`
-```
-
-其他 Rust 写法也会以同样的方式停止构建，每条帮助信息都会写出对应的 Nabi 形式：`&x` 和 `&mut x`、`&T` 和 `&mut self`、生命周期、`impl Trait`、`Box<dyn Trait>`、`Fn(i32) -> i32`、`move ||`、`println!`、`vec![..]`、`format!`、`macro_rules!`、`pub(crate)`、`crate::` 和 `super::`、`Vec`、`String` 和 `HashMap`、`throws` 函数中的 `Ok(x)` 和 `Err(e)`，以及对会抛出错误的调用使用 `.unwrap()`。一个错误只报告一次：`Rc::new(RefCell::new(x))` 只报告一次，并给出完整的 Nabi 形式（`Cell::new(x)`）。
-
 ## 内存：GC、值与句柄
 
 结构体是值：赋值、传参或从列表中读出时都会复制，原来的值仍然可用。只有带 `Drop` 的类型才会移动（见下一节），所以重用之前不需要 clone。需要修改调用者结构体的函数接收 `ref`，调用处也要写 `ref`，这样读代码的人能看出什么可能被修改。修改接收者的方法接收 `ref self`，对应 `&mut self`；调用处不需要标记。单独的 `self` 是一个副本，就像 Rust 中 `Copy` 类型上的 `self`。
