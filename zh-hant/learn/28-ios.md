@@ -113,3 +113,9 @@ nabi: error: target `aarch64-apple-ios` (iOS devices) is in progress: it is not 
 ```
 
 等它推出後，你會遇到所有 iPhone 或 iPad app 都要面對的限制：系統只執行 app 簽署時包含的內容，而且都在它的沙箱之內。app 不能啟動其他程式（`Command` 會擲回 `Unsupported`），執行時不會載入任何東西（沒有外掛，也沒有熱重載），為裝置簽署是 Xcode 的工作，而且主執行緒的堆疊是 1 MB，比 Mac 上小。
+
+## 延伸閱讀
+
+- 規格：[平台目標](../spec/refs-lang/000-meta/006-platform-targets.html#行動裝置)、[靜態與共用函式庫](../spec/refs-lang/009-tools/903-package-archive.html#933-靜態與共用函式庫)
+- [14. FFI 基礎](14-ffi.html)、[27. Objective-C 與 Apple 框架](27-objc.html)
+- 下一章：[29. WebAssembly](29-webassembly.html)

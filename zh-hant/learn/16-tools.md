@@ -209,34 +209,11 @@ $ NABI_RUNNER="qemu-aarch64 -L /opt/aarch64-sysroot" nabi test --target aarch64-
 
 在裝有 Xcode 的 Mac 上，`aarch64-apple-ios-sim` 的程式會在已啟動的 iOS 模擬器上執行（`NABI_SIM_DEVICE` 可指定其他裝置）；請見[第 28 章](28-ios.html)。
 
-WASI 程式沒有工作目錄：相對路徑會從 `/` 開始查找，所以在 wasm 上執行的測試請使用絕對路徑。
+在這些執行器下，WASI 程式會從目前目錄啟動，所以相對路徑和原生執行時一樣可用。為 WebAssembly 建置、瀏覽器的 JavaScript 宿主與 WIT 元件請見[第 29 章](29-webassembly.html)。
 
 ### Android
 
-`x86_64-linux-android` 為 Android 10 以上建置程式與共用函式庫，可在 Android 模擬器（x86_64 系統映像檔）中執行。給 arm64 手機與平板的建置（`aarch64-linux-android`）仍在進行中：該目標尚未在實體裝置上測試，會在之後的版本推出。連結需要 Android NDK，可以從 Android Studio 的 SDK Manager（SDK Tools、NDK）或 NDK 下載頁面取得；`nabi` 會在 Android SDK 中找到它，或者把 `ANDROID_NDK_HOME` 設為它的位置：
-
-```text
-$ export ANDROID_NDK_HOME=~/Android/Sdk/ndk/30.0.16248370
-$ nabi build --target x86_64-linux-android --release
-$ adb push target/x86_64-linux-android/release/hello /data/local/tmp/
-$ adb shell /data/local/tmp/hello
-Hello, world!
-```
-
-給 app 的 Java 或 Kotlin 程式碼使用的函式庫是一個 `cdylib`，其匯出的函式採用 JNI 的命名；把 `.so` 放在 app 的 `jniLibs/x86_64/` 下（裝置建置推出後則是 `arm64-v8a/`），再以 `System.loadLibrary` 載入：
-
-```nabi
-use bare::ptr::CPtr;
-
-#[export_name("Java_com_example_app_Native_add")]
-pub extern "C" fn add(env: CPtr<c_void>, class: CPtr<c_void>, a: i32, b: i32) -> i32 { a + b }
-```
-
-```text
-$ nabi build --target x86_64-linux-android --release --crate-type=cdylib
-```
-
-程式可在 Android 10（API level 29）以上執行；`ANDROID_PLATFORM=34` 會為較新的版本建置。程式與函式庫可以在 4 KB 或 16 KB 分頁的裝置上載入，這正是 Google Play 對 Android 15 以上 app 的要求。由於核心是 Linux，Linux 程式大多可以照原樣執行。不同之處請見[平台說明](../spec/refs-lang/000-meta/006-platform-targets.html#android)。
+`x86_64-linux-android` 為 Android 模擬器建置程式與共用函式庫，連結需要 Android NDK。把執行器指令碼設到 `NABI_RUNNER` 中，`nabi run` 和 `nabi test` 就會透過 `adb` 在模擬器上執行它們。準備工作、給 app 使用的函式庫以及與 Linux 的不同之處請見[第 30 章](30-android.html)。
 
 ## `nabi fmt`：格式化工具
 
@@ -716,5 +693,6 @@ run `nabi help` for usage
 - [錯誤碼](../errors/index.html)
 - 在執行時載入程式碼：[23. 外掛](23-plugins.html)
 - 在程式執行期間套用修改：[26. 熱重載](26-hot-reload.html)
+- 其他平台：[28. iOS](28-ios.html)、[29. WebAssembly](29-webassembly.html)、[30. Android](30-android.html)
 - API：[core 中的 assert 函式](../../std/core/panic.html)
 - 下一章：[17. 條件式編譯](17-conditional-compilation.html)

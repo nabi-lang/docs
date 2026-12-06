@@ -113,3 +113,9 @@ nabi: error: target `aarch64-apple-ios` (iOS devices) is in progress: it is not 
 ```
 
 设备构建可用之后，会面临所有 iPhone 和 iPad 应用都有的限制：系统只运行应用签名时包含的内容，并且运行在沙箱中。应用不能启动其他程序（`Command` 抛出 `Unsupported`），运行时不加载任何东西（没有插件或热重载），为设备签名由 Xcode 负责，主线程的栈是 1 MB，比 Mac 上小。
+
+## 延伸阅读
+
+- 规范：[平台目标](../spec/refs-lang/000-meta/006-platform-targets.html#移动平台)、[静态库与共享库](../spec/refs-lang/009-tools/903-package-archive.html#933-静态库与共享库)
+- [14. FFI 基础](14-ffi.html)、[27. Objective-C 与 Apple 框架](27-objc.html)
+- 下一章：[29. WebAssembly](29-webassembly.html)

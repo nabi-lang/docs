@@ -113,3 +113,9 @@ nabi: error: target `aarch64-apple-ios` (iOS devices) is in progress: it is not 
 ```
 
 When they come, expect what any iPhone or iPad app lives with: the system runs only what the app was signed with, inside its sandbox. An app cannot start other programs (`Command` throws `Unsupported`), nothing is loaded at run time (no plugins or hot reload), signing for a device is Xcode's job, and the main thread's stack is 1 MB, smaller than on a Mac.
+
+## Further reading
+
+- Spec: [Platform targets](../spec/refs-lang/000-meta/006-platform-targets.html#mobile), [Static and shared libraries](../spec/refs-lang/009-tools/903-package-archive.html#933-static-and-shared-libraries)
+- [14. FFI Basics](14-ffi.html), [27. Objective-C and Apple Frameworks](27-objc.html)
+- Next chapter: [29. WebAssembly](29-webassembly.html)

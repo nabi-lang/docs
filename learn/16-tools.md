@@ -209,34 +209,11 @@ $ NABI_RUNNER="qemu-aarch64 -L /opt/aarch64-sysroot" nabi test --target aarch64-
 
 On a Mac with Xcode, `aarch64-apple-ios-sim` programs run on the booted iOS simulator (`NABI_SIM_DEVICE` names another device); see [chapter 28](28-ios.html).
 
-A WASI program has no working directory: a relative path is looked up from `/`, so use absolute paths in tests that run on wasm.
+Under these runners a WASI program starts in the current directory, so relative paths work as in a native run. Building for WebAssembly, the browser's JavaScript host and WIT components are in [chapter 29](29-webassembly.html).
 
 ### Android
 
-`x86_64-linux-android` builds programs and shared libraries for Android 10 and later, which run in the Android emulator (an x86_64 system image). Builds for arm64 phones and tablets (`aarch64-linux-android`) are in progress: that target is not tested on a device yet and comes in a later release. The link needs the Android NDK, from Android Studio's SDK Manager (SDK Tools, NDK) or from the NDK downloads page; `nabi` finds it in the Android SDK, or set `ANDROID_NDK_HOME` to it:
-
-```text
-$ export ANDROID_NDK_HOME=~/Android/Sdk/ndk/30.0.16248370
-$ nabi build --target x86_64-linux-android --release
-$ adb push target/x86_64-linux-android/release/hello /data/local/tmp/
-$ adb shell /data/local/tmp/hello
-Hello, world!
-```
-
-A library for an app's Java or Kotlin code is a `cdylib` whose exported functions have JNI's names; put the `.so` under the app's `jniLibs/x86_64/` (`arm64-v8a/` once device builds come) and load it with `System.loadLibrary`:
-
-```nabi
-use bare::ptr::CPtr;
-
-#[export_name("Java_com_example_app_Native_add")]
-pub extern "C" fn add(env: CPtr<c_void>, class: CPtr<c_void>, a: i32, b: i32) -> i32 { a + b }
-```
-
-```text
-$ nabi build --target x86_64-linux-android --release --crate-type=cdylib
-```
-
-Programs run on Android 10 (API level 29) and later; `ANDROID_PLATFORM=34` builds for a later one. Programs and libraries load on devices with 4 KB or 16 KB pages, as Google Play asks of apps for Android 15 and later. A Linux program mostly runs as it is, as the kernel is Linux. What differs is in the [platform notes](../spec/refs-lang/000-meta/006-platform-targets.html#android).
+`x86_64-linux-android` builds programs and shared libraries for the Android emulator; the link needs the Android NDK. `nabi run` and `nabi test` run them on the emulator through `adb` with a runner script in `NABI_RUNNER`. Setting up, libraries for apps and what differs from Linux are in [chapter 30](30-android.html).
 
 ## `nabi fmt`: the formatter
 
@@ -716,5 +693,6 @@ Global options such as `-q`, `-v` and `--color` work before or after the command
 - [Error codes](../errors/index.html)
 - Loading code at run time: [23. Plugins](23-plugins.html)
 - Applying edits while the program runs: [26. Hot Reload](26-hot-reload.html)
+- Other platforms: [28. iOS](28-ios.html), [29. WebAssembly](29-webassembly.html), [30. Android](30-android.html)
 - API: [assert functions in core](../std/core/panic.html)
 - Next chapter: [17. Conditional Compilation](17-conditional-compilation.html)
