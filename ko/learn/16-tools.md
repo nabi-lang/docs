@@ -209,34 +209,11 @@ $ NABI_RUNNER="qemu-aarch64 -L /opt/aarch64-sysroot" nabi test --target aarch64-
 
 Xcode가 있는 Mac에서는 `aarch64-apple-ios-sim` 프로그램이 부팅된 iOS 시뮬레이터에서 돕니다(다른 기기는 `NABI_SIM_DEVICE`로 지정). [28장](28-ios.html)을 보세요.
 
-WASI 프로그램에는 작업 디렉터리가 없어서 상대 경로를 `/`에서 찾습니다. wasm에서 도는 테스트에는 절대 경로를 쓰세요.
+이 러너들 아래에서 WASI 프로그램은 현재 디렉터리에서 시작하므로, 상대 경로가 네이티브 실행과 같이 동작합니다. WebAssembly 빌드, 브라우저용 JavaScript 호스트, WIT 컴포넌트는 [29장](29-webassembly.html)에 있습니다.
 
 ### Android
 
-`x86_64-linux-android`는 Android 10 이상용 프로그램과 공유 라이브러리를 빌드하고, 그 결과는 Android 에뮬레이터(x86_64 시스템 이미지)에서 돕니다. arm64 휴대폰과 태블릿용 빌드(`aarch64-linux-android`)는 진행 중입니다. 이 타깃은 아직 기기에서 테스트하지 않았고 이후 릴리스에서 나옵니다. 링크에는 Android NDK가 필요합니다. Android Studio의 SDK Manager(SDK Tools, NDK)나 NDK 다운로드 페이지에서 받습니다. `nabi`는 Android SDK 안에서 NDK를 찾고, 다른 곳에 두었다면 `ANDROID_NDK_HOME`을 그 디렉터리로 설정합니다.
-
-```text
-$ export ANDROID_NDK_HOME=~/Android/Sdk/ndk/30.0.16248370
-$ nabi build --target x86_64-linux-android --release
-$ adb push target/x86_64-linux-android/release/hello /data/local/tmp/
-$ adb shell /data/local/tmp/hello
-Hello, world!
-```
-
-앱의 Java나 Kotlin 코드가 쓸 라이브러리는 JNI 이름으로 함수를 내보내는 `cdylib`입니다. `.so`를 앱의 `jniLibs/x86_64/`(기기용 빌드가 나오면 `arm64-v8a/`)에 두고 `System.loadLibrary`로 읽습니다.
-
-```nabi
-use bare::ptr::CPtr;
-
-#[export_name("Java_com_example_app_Native_add")]
-pub extern "C" fn add(env: CPtr<c_void>, class: CPtr<c_void>, a: i32, b: i32) -> i32 { a + b }
-```
-
-```text
-$ nabi build --target x86_64-linux-android --release --crate-type=cdylib
-```
-
-프로그램은 Android 10(API 레벨 29) 이상에서 돕니다. `ANDROID_PLATFORM=34`는 더 높은 레벨용으로 빌드합니다. 프로그램과 라이브러리는 페이지가 4 KB인 기기에서도 16 KB인 기기에서도 로드됩니다. Google Play가 Android 15 이상용 앱에 요구하는 것입니다. 커널이 Linux이므로 Linux 프로그램은 대부분 그대로 돕니다. 다른 점은 [플랫폼 노트](../spec/refs-lang/000-meta/006-platform-targets.html#android)에 있습니다.
+`x86_64-linux-android`는 Android 에뮬레이터용 프로그램과 공유 라이브러리를 빌드하며, 링크에는 Android NDK가 필요합니다. `NABI_RUNNER`에 러너 스크립트를 주면 `nabi run`과 `nabi test`가 `adb`를 거쳐 에뮬레이터에서 실행합니다. 준비, 앱용 라이브러리, Linux와 다른 점은 [30장](30-android.html)에 있습니다.
 
 ## `nabi fmt`: 포매터
 
@@ -716,5 +693,6 @@ run `nabi help` for usage
 - [에러 코드](../errors/index.html)
 - 실행 중에 코드 로드: [23. 플러그인](23-plugins.html)
 - 실행 중에 편집 적용: [26. 핫 리로드](26-hot-reload.html)
+- 다른 플랫폼: [28. iOS](28-ios.html), [29. WebAssembly](29-webassembly.html), [30. Android](30-android.html)
 - API: [core의 assert 함수](../../std/core/panic.html)
 - 다음 장: [17. 조건부 컴파일](17-conditional-compilation.html)

@@ -113,3 +113,9 @@ nabi: error: target `aarch64-apple-ios` (iOS devices) is in progress: it is not 
 ```
 
 기기용 빌드가 나오면 iPhone과 iPad 앱이 늘 따르는 제약이 그대로 있습니다. 시스템은 앱이 서명한 것만, 앱의 샌드박스 안에서 실행합니다. 앱은 다른 프로그램을 시작할 수 없고(`Command`는 `Unsupported`를 던짐), 실행 중에 코드를 불러오지 않으며(플러그인과 핫 리로드 없음), 기기용 서명은 Xcode가 맡고, 메인 스레드의 스택은 1 MB로 Mac보다 작습니다.
+
+## 더 읽을거리
+
+- 사양: [플랫폼 타깃](../spec/refs-lang/000-meta/006-platform-targets.html#모바일), [정적 라이브러리와 공유 라이브러리](../spec/refs-lang/009-tools/903-package-archive.html#933-정적-라이브러리와-공유-라이브러리)
+- [14. FFI 기초](14-ffi.html), [27. Objective-C와 Apple 프레임워크](27-objc.html)
+- 다음 장: [29. WebAssembly](29-webassembly.html)
