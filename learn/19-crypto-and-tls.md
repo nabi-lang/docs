@@ -193,7 +193,7 @@ server read 4 bytes, SNI localhost
 
 ## Further reading
 
-- Standard library spec: [2.21 `crypto`](../spec/refs-standard-libraries/200-core/221-crypto.html), [3.9 `random`](../spec/refs-standard-libraries/300-std/309-random.html), [3.2.5 TLS 1.3](../spec/refs-standard-libraries/300-std/302-net.html#325-tls-13---nettls)
+- Standard library spec: [2.21 `crypto`](../spec/refs-standard-libraries/200-core/221-crypto.html), [3.9 `random`](../spec/refs-standard-libraries/300-std/309-random.html), [3.2.5 TLS](../spec/refs-standard-libraries/300-std/302-net.html#325-tls---nettls)
 - API: [core::crypto](../std/core/crypto.html), [std::net::tls](../std/std/net/tls.html)
 - [Examples](../examples/index.html)
 - Next chapter: [20. How Do I...](20-cookbook.html)
