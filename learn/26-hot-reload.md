@@ -1,8 +1,8 @@
 # 26. Hot Reload
 
-`nabi dev` runs your program and applies your edits while it runs. Save a file, and a few moments later the running program uses the new code, with everything it had built up still there: the level you were playing, the window you were tuning, the data you loaded. It is made for programs you watch while you work on them, such as games, simulations and tools with a user interface.
+`nabi run --hot` runs your program and applies your edits while it runs. Save a file, and a few moments later the running program uses the new code, with everything it had built up still there: the level you were playing, the window you were tuning, the data you loaded. It is made for programs you watch while you work on them, such as games, simulations and tools with a user interface.
 
-This chapter runs a small game loop under `nabi dev`, changes a function, then changes a type.
+This chapter runs a small game loop under `nabi run --hot`, changes a function, then changes a type.
 
 ## Starting a session
 
@@ -30,10 +30,10 @@ fn main() {
 }
 ```
 
-Run it with `nabi dev` instead of `nabi run`:
+Run it with `nabi run --hot` instead of `nabi run`:
 
 ```bash
-nabi dev
+nabi run --hot
 ```
 
 ```text
@@ -44,7 +44,7 @@ ann has 10 hp
 ann has 10 hp
 ```
 
-`std::reload::point()` marks a good place to take new code: between frames, with no half-done work. Outside `nabi dev` it does nothing, so the same program runs unchanged under `nabi run`.
+`std::reload::point()` marks a good place to take new code: between frames, with no half-done work. Outside `nabi run --hot` it does nothing, so the same program runs unchanged under `nabi run`.
 
 ## Changing a function
 
@@ -122,7 +122,7 @@ A layout change can only apply when no running function holds a value of the cha
      Waiting game v3: `main` (src/main.nabi:13) holds a `Player` across `reload::point()`; keep it in a `reload::State`: `let p = reload::State::new(Player { .. });`
 ```
 
-Keep long-lived state in a `std::reload::State`. It is a box that the reload knows how to update; outside `nabi dev` it is a plain box:
+Keep long-lived state in a `std::reload::State`. It is a box that the reload knows how to update; outside `nabi run --hot` it is a plain box:
 
 ```nabi norun
 use core::time::Duration;
@@ -151,21 +151,21 @@ reload::on_reload("cache", |r| println(f"reloaded v{r.version}"));
 
 ## Restarting
 
-Some changes cannot be made in place. `nabi dev` restarts the program, and says why, when `nabi.nabion` or `nabi.lock` changes (a new dependency, a new version, other features) or when the toolchain changes:
+Some changes cannot be made in place. `nabi run --hot` restarts the program, and says why, when `nabi.nabion` or `nabi.lock` changes (a new dependency, a new version, other features) or when the toolchain changes:
 
 ```text
   Restarting nabi.nabion changed
 ```
 
-Press `r` to restart by hand, for example after a change the program refused, and `q` to quit. The program's standard input is empty while `nabi dev` runs, because the keys are `nabi dev`'s.
+Press `r` to restart by hand, for example after a change the program refused, and `q` to quit. The program's standard input is empty while `nabi run --hot` runs, because the keys are `nabi run --hot`'s.
 
 ## What reloads
 
-Your own packages reload: the package you run and its `path` dependencies, including workspace members. Registry and git packages are part of the host, which is built once per session, so changing them restarts. Hot reload builds debug code only: `nabi dev --release` is an error. Programs built with `nabi build` or `nabi run` have none of this machinery and pay nothing for it.
+Your own packages reload: the package you run and its `path` dependencies, including workspace members. Registry and git packages are part of the host, which is built once per session, so changing them restarts. `nabi run --release --hot` builds the hot code optimized, under the hot-reload rules: the functions of your packages are never inlined, so it runs faster than the debug build but is not the program `nabi build --release` ships. If you only want the program to start again on each save, without keeping its state, `nabi run --watch` does that. Programs built with `nabi build` or `nabi run` have none of this machinery and pay nothing for it.
 
 ## Summary
 
-- `nabi dev` runs the program and applies each save while it runs; a compile error keeps the old code.
+- `nabi run --hot` runs the program and applies each save while it runs; a compile error keeps the old code.
 - Call `std::reload::point()` once per frame.
 - A new field needs a default; `#[renamed_from]` keeps a renamed field's value.
 - Keep long-lived state in `reload::State`, and the per-frame work in functions.
@@ -173,7 +173,7 @@ Your own packages reload: the package you run and its `path` dependencies, inclu
 
 ## Further reading
 
-- Spec: [Hot reload](../spec/refs-lang/009-tools/914-hot-reload.html), [`nabi dev`](../spec/refs-lang/009-tools/910-nabi-frontend.html#nabi-dev-run-with-hot-reload), [`std::reload`](../spec/refs-standard-libraries/300-std/313-reload.html)
+- Spec: [Hot reload](../spec/refs-lang/009-tools/914-hot-reload.html), [`nabi run --hot`](../spec/refs-lang/009-tools/910-nabi-frontend.html#nabi-run---hot-run-with-hot-reload), [`std::reload`](../spec/refs-standard-libraries/300-std/313-reload.html)
 - Loading code yourself: [23. Plugins](23-plugins.html)
 - Tools: [16. Tools](16-tools.html)
 - Next chapter: [27. Objective-C and Apple Frameworks](27-objc.html)

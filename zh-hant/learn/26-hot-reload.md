@@ -1,8 +1,8 @@
 # 26. 熱重載
 
-`nabi dev` 會執行你的程式，並在它執行時套用你的修改。儲存檔案後，過一會兒，執行中的程式就會改用新的程式碼，而它累積下來的一切都還在：你正在玩的關卡、你正在調整的視窗、你載入的資料。這是為一邊開發一邊觀察的程式設計的，例如遊戲、模擬程式，以及有使用者介面的工具。
+`nabi run --hot` 會執行你的程式，並在它執行時套用你的修改。儲存檔案後，過一會兒，執行中的程式就會改用新的程式碼，而它累積下來的一切都還在：你正在玩的關卡、你正在調整的視窗、你載入的資料。這是為一邊開發一邊觀察的程式設計的，例如遊戲、模擬程式，以及有使用者介面的工具。
 
-本章會在 `nabi dev` 底下執行一個小型的遊戲迴圈，修改一個函式，再修改一個型別。
+本章會在 `nabi run --hot` 底下執行一個小型的遊戲迴圈，修改一個函式，再修改一個型別。
 
 ## 開始一個工作階段
 
@@ -30,10 +30,10 @@ fn main() {
 }
 ```
 
-用 `nabi dev` 取代 `nabi run` 來執行它：
+用 `nabi run --hot` 取代 `nabi run` 來執行它：
 
 ```bash
-nabi dev
+nabi run --hot
 ```
 
 ```text
@@ -44,7 +44,7 @@ ann has 10 hp
 ann has 10 hp
 ```
 
-`std::reload::point()` 標出一個適合接收新程式碼的位置：在兩個影格之間，沒有做到一半的工作。在 `nabi dev` 之外它什麼都不做，所以同一個程式不需修改就能在 `nabi run` 底下執行。
+`std::reload::point()` 標出一個適合接收新程式碼的位置：在兩個影格之間，沒有做到一半的工作。在 `nabi run --hot` 之外它什麼都不做，所以同一個程式不需修改就能在 `nabi run` 底下執行。
 
 ## 修改函式
 
@@ -122,7 +122,7 @@ struct Player {
      Waiting game v3: `main` (src/main.nabi:13) holds a `Player` across `reload::point()`; keep it in a `reload::State`: `let p = reload::State::new(Player { .. });`
 ```
 
-把存活時間長的狀態放在 `std::reload::State` 中。它是一個重載機制知道如何更新的容器（box）；在 `nabi dev` 之外，它就是一個普通的容器：
+把存活時間長的狀態放在 `std::reload::State` 中。它是一個重載機制知道如何更新的容器（box）；在 `nabi run --hot` 之外，它就是一個普通的容器：
 
 ```nabi norun
 use core::time::Duration;
@@ -151,21 +151,21 @@ reload::on_reload("cache", |r| println(f"reloaded v{r.version}"));
 
 ## 重新啟動
 
-有些變更無法就地套用。當 `nabi.nabion` 或 `nabi.lock` 改變（新的相依套件、新的版本、不同的功能特性），或工具鏈改變時，`nabi dev` 會重新啟動程式，並說明原因：
+有些變更無法就地套用。當 `nabi.nabion` 或 `nabi.lock` 改變（新的相依套件、新的版本、不同的功能特性），或工具鏈改變時，`nabi run --hot` 會重新啟動程式，並說明原因：
 
 ```text
   Restarting nabi.nabion changed
 ```
 
-按 `r` 可以手動重新啟動，例如在程式拒絕某個變更之後；按 `q` 則結束。`nabi dev` 執行期間，程式的標準輸入是空的，因為按鍵歸 `nabi dev` 使用。
+按 `r` 可以手動重新啟動，例如在程式拒絕某個變更之後；按 `q` 則結束。`nabi run --hot` 執行期間，程式的標準輸入是空的，因為按鍵歸 `nabi run --hot` 使用。
 
 ## 哪些會重載
 
-你自己的套件會重載：你執行的套件及其 `path` 相依套件，包括工作區成員。登錄庫和 git 套件屬於主機（host）的一部分，而主機在每個工作階段只建置一次，所以修改它們會導致重新啟動。熱重載只建置偵錯版程式碼：`nabi dev --release` 是錯誤。用 `nabi build` 或 `nabi run` 建置的程式完全沒有這套機制，也不必為它付出任何代價。
+你自己的套件會重載：你執行的套件及其 `path` 相依套件，包括工作區成員。登錄庫和 git 套件屬於主機（host）的一部分，而主機在每個工作階段只建置一次，所以修改它們會導致重新啟動。`nabi run --release --hot` 以最佳化方式建置熱程式碼，但遵循熱重載的規則：你的套件中的函式絕不被內嵌，所以它比偵錯建置快，但不是 `nabi build --release` 所發行的那個程式。如果你只想在每次儲存時重新啟動程式、不保留其狀態，`nabi run --watch` 就能做到。用 `nabi build` 或 `nabi run` 建置的程式完全沒有這套機制，也不必為它付出任何代價。
 
 ## 小結
 
-- `nabi dev` 執行程式，並在執行期間套用每次儲存；編譯錯誤時保留舊的程式碼。
+- `nabi run --hot` 執行程式，並在執行期間套用每次儲存；編譯錯誤時保留舊的程式碼。
 - 每個影格呼叫一次 `std::reload::point()`。
 - 新欄位需要預設值；`#[renamed_from]` 會保留重新命名欄位的值。
 - 把存活時間長的狀態放在 `reload::State` 中，把每個影格的工作放在函式中。
@@ -173,7 +173,7 @@ reload::on_reload("cache", |r| println(f"reloaded v{r.version}"));
 
 ## 延伸閱讀
 
-- 規格：[熱重載](../spec/refs-lang/009-tools/914-hot-reload.html)、[`nabi dev`](../spec/refs-lang/009-tools/910-nabi-frontend.html#nabi-dev以熱重載執行)、[`std::reload`](../spec/refs-standard-libraries/300-std/313-reload.html)
+- 規格：[熱重載](../spec/refs-lang/009-tools/914-hot-reload.html)、[`nabi run --hot`](../spec/refs-lang/009-tools/910-nabi-frontend.html#nabi-run---hot以熱重載執行)、[`std::reload`](../spec/refs-standard-libraries/300-std/313-reload.html)
 - 自行載入程式碼：[23. 外掛](23-plugins.html)
 - 工具：[16. 工具](16-tools.html)
 - 下一章：[27. Objective-C 與 Apple 框架](27-objc.html)

@@ -1,8 +1,8 @@
 # 26. 핫 리로드
 
-`nabi dev`는 프로그램을 실행하면서 편집한 내용을 실행 중에 적용합니다. 파일을 저장하면 잠시 뒤 실행 중인 프로그램이 새 코드를 쓰고, 그때까지 쌓은 것은 그대로 남습니다. 하던 레벨, 다듬던 창, 불러온 데이터가 모두 그렇습니다. 게임, 시뮬레이션, 사용자 인터페이스가 있는 도구처럼 작업하면서 지켜보는 프로그램을 위한 기능입니다.
+`nabi run --hot`은 프로그램을 실행하면서 편집한 내용을 실행 중에 적용합니다. 파일을 저장하면 잠시 뒤 실행 중인 프로그램이 새 코드를 쓰고, 그때까지 쌓은 것은 그대로 남습니다. 하던 레벨, 다듬던 창, 불러온 데이터가 모두 그렇습니다. 게임, 시뮬레이션, 사용자 인터페이스가 있는 도구처럼 작업하면서 지켜보는 프로그램을 위한 기능입니다.
 
-이 장에서는 작은 게임 루프를 `nabi dev`로 실행하고, 함수를 바꾼 다음 타입을 바꿉니다.
+이 장에서는 작은 게임 루프를 `nabi run --hot`으로 실행하고, 함수를 바꾼 다음 타입을 바꿉니다.
 
 ## 세션 시작
 
@@ -30,10 +30,10 @@ fn main() {
 }
 ```
 
-`nabi run` 대신 `nabi dev`로 실행합니다.
+`nabi run` 대신 `nabi run --hot`으로 실행합니다.
 
 ```bash
-nabi dev
+nabi run --hot
 ```
 
 ```text
@@ -44,7 +44,7 @@ ann has 10 hp
 ann has 10 hp
 ```
 
-`std::reload::point()`는 새 코드를 받기 좋은 곳을 표시합니다. 프레임 사이, 하다 만 일이 없는 곳입니다. `nabi dev` 밖에서는 아무 일도 하지 않으므로, 같은 프로그램이 `nabi run`에서도 그대로 돕니다.
+`std::reload::point()`는 새 코드를 받기 좋은 곳을 표시합니다. 프레임 사이, 하다 만 일이 없는 곳입니다. `nabi run --hot` 밖에서는 아무 일도 하지 않으므로, 같은 프로그램이 `nabi run`에서도 그대로 돕니다.
 
 ## 함수 바꾸기
 
@@ -122,7 +122,7 @@ struct Player {
      Waiting game v3: `main` (src/main.nabi:13) holds a `Player` across `reload::point()`; keep it in a `reload::State`: `let p = reload::State::new(Player { .. });`
 ```
 
-오래 사는 상태는 `std::reload::State`에 둡니다. 리로드가 갱신하는 법을 아는 상자이며, `nabi dev` 밖에서는 평범한 상자입니다.
+오래 사는 상태는 `std::reload::State`에 둡니다. 리로드가 갱신하는 법을 아는 상자이며, `nabi run --hot` 밖에서는 평범한 상자입니다.
 
 ```nabi norun
 use core::time::Duration;
@@ -151,21 +151,21 @@ reload::on_reload("cache", |r| println(f"reloaded v{r.version}"));
 
 ## 재시작
 
-제자리에서 할 수 없는 변경도 있습니다. `nabi.nabion`이나 `nabi.lock`이 바뀌거나(새 의존성, 새 버전, 다른 기능) toolchain이 바뀌면, `nabi dev`는 이유를 말하고 프로그램을 재시작합니다.
+제자리에서 할 수 없는 변경도 있습니다. `nabi.nabion`이나 `nabi.lock`이 바뀌거나(새 의존성, 새 버전, 다른 기능) toolchain이 바뀌면, `nabi run --hot`은 이유를 말하고 프로그램을 재시작합니다.
 
 ```text
   Restarting nabi.nabion changed
 ```
 
-손으로 재시작하려면 `r`을 누르고(예를 들어 프로그램이 거부한 변경 뒤에), 끝내려면 `q`를 누릅니다. 키는 `nabi dev`의 것이므로, `nabi dev`가 도는 동안 프로그램의 표준 입력은 비어 있습니다.
+손으로 재시작하려면 `r`을 누르고(예를 들어 프로그램이 거부한 변경 뒤에), 끝내려면 `q`를 누릅니다. 키는 `nabi run --hot`의 것이므로, `nabi run --hot`이 도는 동안 프로그램의 표준 입력은 비어 있습니다.
 
 ## 무엇이 리로드되는가
 
-여러분의 패키지가 리로드됩니다. 실행하는 패키지와 그 `path` 의존성이며, 워크스페이스 멤버도 들어갑니다. 레지스트리 패키지와 git 패키지는 세션마다 한 번 빌드하는 호스트에 들어 있으므로, 그것을 바꾸면 재시작합니다. 핫 리로드는 디버그 코드만 빌드합니다. `nabi dev --release`는 에러입니다. `nabi build`나 `nabi run`으로 빌드한 프로그램에는 이 장치가 전혀 없고 그 비용도 치르지 않습니다.
+여러분의 패키지가 리로드됩니다. 실행하는 패키지와 그 `path` 의존성이며, 워크스페이스 멤버도 들어갑니다. 레지스트리 패키지와 git 패키지는 세션마다 한 번 빌드하는 호스트에 들어 있으므로, 그것을 바꾸면 재시작합니다. `nabi run --release --hot`은 핫 코드를 최적화해서 빌드하되 핫 리로드의 규칙을 따릅니다. 여러분의 패키지의 함수는 인라인되지 않으므로 디버그 빌드보다는 빠르지만, `nabi build --release`가 배포하는 프로그램은 아닙니다. 상태를 유지하지 않고 저장할 때마다 프로그램을 다시 시작하기만 하면 된다면 `nabi run --watch`가 그 일을 합니다. `nabi build`나 `nabi run`으로 빌드한 프로그램에는 이 장치가 전혀 없고 그 비용도 치르지 않습니다.
 
 ## 요약
 
-- `nabi dev`는 프로그램을 실행하며 저장할 때마다 실행 중에 적용합니다. 컴파일 에러가 나면 옛 코드를 유지합니다.
+- `nabi run --hot`은 프로그램을 실행하며 저장할 때마다 실행 중에 적용합니다. 컴파일 에러가 나면 옛 코드를 유지합니다.
 - 프레임마다 `std::reload::point()`를 한 번 부릅니다.
 - 새 필드에는 기본값이 필요합니다. `#[renamed_from]`은 이름을 바꾼 필드의 값을 유지합니다.
 - 오래 사는 상태는 `reload::State`에, 프레임마다 하는 일은 함수에 둡니다.
@@ -173,7 +173,7 @@ reload::on_reload("cache", |r| println(f"reloaded v{r.version}"));
 
 ## 더 읽을거리
 
-- 사양: [핫 리로드](../spec/refs-lang/009-tools/914-hot-reload.html), [`nabi dev`](../spec/refs-lang/009-tools/910-nabi-frontend.html#nabi-dev-핫-리로드로-실행), [`std::reload`](../spec/refs-standard-libraries/300-std/313-reload.html)
+- 사양: [핫 리로드](../spec/refs-lang/009-tools/914-hot-reload.html), [`nabi run --hot`](../spec/refs-lang/009-tools/910-nabi-frontend.html#nabi-run---hot-핫-리로드로-실행), [`std::reload`](../spec/refs-standard-libraries/300-std/313-reload.html)
 - 코드를 직접 로드하기: [23. 플러그인](23-plugins.html)
 - 도구: [16. 도구](16-tools.html)
 - 다음 장: [27. Objective-C와 Apple 프레임워크](27-objc.html)
