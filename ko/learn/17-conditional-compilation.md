@@ -108,11 +108,11 @@ error[E0046]: no method `pidfd` found for type `Child`
 
 ## std의 OS 전용 부분
 
-표준 라이브러리도 같은 방식으로 나뉩니다. 일부 시스템에만 있는 것은 `std::os::unix`, `os::linux`, `os::windows`에 있고, 각 모듈은 해당 타깃에만 있습니다. 그 확장 트레잇은 그 타깃의 prelude에 들어 있어서, Linux와 macOS에서는 `Command::new("sh").process_group(0)`에 `use`가 필요 없습니다. Windows에서 같은 호출은 그 메서드가 어디에 있는지 알려 주는 에러가 됩니다.
+표준 라이브러리도 같은 방식으로 나뉩니다. 일부 시스템에만 있는 것은 `std::os::unix`, `os::linux`, `os::windows`에 있고, 각 모듈은 해당 타깃에만 있습니다. 그 확장 트레잇은 그 타깃의 prelude에 들어 있어서, Linux와 macOS에서는 `Command::new("sh").setsid(true)`에 `use`가 필요 없습니다. Windows에서 같은 호출은 그 메서드가 어디에 있는지 알려 주는 에러가 됩니다.
 
 ```text
-error[E0046]: no method `process_group` found for type `Command`
-   = note: `process_group` is only available on unix (`#[cfg(target_family = "unix")]`)
+error[E0046]: no method `setsid` found for type `Command`
+   = note: `setsid` is only available on unix (`#[cfg(target_family = "unix")]`)
    = help: put the code that uses it under the same `#[cfg(target_family = "unix")]`
 ```
 
@@ -122,7 +122,7 @@ error[E0046]: no method `process_group` found for type `Command`
 use std::process::Command;
 
 #[cfg(target_family = "unix")]
-fn detached(cmd: Command) -> Command { cmd.process_group(0) }
+fn detached(cmd: Command) -> Command { cmd.setsid(true) }
 
 #[cfg(not(target_family = "unix"))]
 fn detached(cmd: Command) -> Command { cmd }
