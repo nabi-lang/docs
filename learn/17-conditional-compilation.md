@@ -108,11 +108,11 @@ error[E0046]: no method `pidfd` found for type `Child`
 
 ## OS-specific parts of std
 
-The standard library splits the same way. What only some systems have lives in `std::os::unix`, `os::linux` and `os::windows`, and each exists only on its targets. Their extension traits are in the prelude there, so on Linux and macOS `Command::new("sh").process_group(0)` needs no `use`. On Windows the same call is an error that says where the method exists:
+The standard library splits the same way. What only some systems have lives in `std::os::unix`, `os::linux` and `os::windows`, and each exists only on its targets. Their extension traits are in the prelude there, so on Linux and macOS `Command::new("sh").setsid(true)` needs no `use`. On Windows the same call is an error that says where the method exists:
 
 ```text
-error[E0046]: no method `process_group` found for type `Command`
-   = note: `process_group` is only available on unix (`#[cfg(target_family = "unix")]`)
+error[E0046]: no method `setsid` found for type `Command`
+   = note: `setsid` is only available on unix (`#[cfg(target_family = "unix")]`)
    = help: put the code that uses it under the same `#[cfg(target_family = "unix")]`
 ```
 
@@ -122,7 +122,7 @@ So the code that uses it goes under the same condition:
 use std::process::Command;
 
 #[cfg(target_family = "unix")]
-fn detached(cmd: Command) -> Command { cmd.process_group(0) }
+fn detached(cmd: Command) -> Command { cmd.setsid(true) }
 
 #[cfg(not(target_family = "unix"))]
 fn detached(cmd: Command) -> Command { cmd }

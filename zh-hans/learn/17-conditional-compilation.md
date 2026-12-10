@@ -108,11 +108,11 @@ error[E0046]: no method `pidfd` found for type `Child`
 
 ## std 中特定于操作系统的部分
 
-标准库也以同样的方式划分。只有部分系统才有的内容位于 `std::os::unix`、`os::linux` 和 `os::windows` 中，每个模块只存在于对应的目标上。它们的扩展 trait 在那些目标上位于 prelude 中，所以在 Linux 和 macOS 上，`Command::new("sh").process_group(0)` 不需要 `use`。在 Windows 上，同样的调用是一个错误，错误信息会说明该方法在哪里存在：
+标准库也以同样的方式划分。只有部分系统才有的内容位于 `std::os::unix`、`os::linux` 和 `os::windows` 中，每个模块只存在于对应的目标上。它们的扩展 trait 在那些目标上位于 prelude 中，所以在 Linux 和 macOS 上，`Command::new("sh").setsid(true)` 不需要 `use`。在 Windows 上，同样的调用是一个错误，错误信息会说明该方法在哪里存在：
 
 ```text
-error[E0046]: no method `process_group` found for type `Command`
-   = note: `process_group` is only available on unix (`#[cfg(target_family = "unix")]`)
+error[E0046]: no method `setsid` found for type `Command`
+   = note: `setsid` is only available on unix (`#[cfg(target_family = "unix")]`)
    = help: put the code that uses it under the same `#[cfg(target_family = "unix")]`
 ```
 
@@ -122,7 +122,7 @@ error[E0046]: no method `process_group` found for type `Command`
 use std::process::Command;
 
 #[cfg(target_family = "unix")]
-fn detached(cmd: Command) -> Command { cmd.process_group(0) }
+fn detached(cmd: Command) -> Command { cmd.setsid(true) }
 
 #[cfg(not(target_family = "unix"))]
 fn detached(cmd: Command) -> Command { cmd }
