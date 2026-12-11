@@ -362,6 +362,24 @@ $ nabi doc
 
 `target/doc/` 中会生成包及其依赖的公开（`pub`）项的 HTML，以及一个搜索索引：包的页面是 `target/doc/<package>/index.html`，每个公开模块一个页面（`<package>/geo.html`、`<package>/geo/shapes.html`）。每个页面的侧栏列出包的依赖，并链接到它们的页面；搜索能找到所有已生成文档的包中的项。通过 `pub use` 从私有模块引入的项，显示在重新导出它的页面上，就像在那里声明的一样；重新导出公开模块中某个项时，会链接到那个模块的页面。这些页面的外观与本站的[标准库 API](../../std/core/index.html) 相同，遵循同样的规则，并且可以离线使用，直接从磁盘打开即可。
 
+`nabi doc --format json`（或 `--format nabion`）不生成页面，而是把包的公开 API 写成一个供程序读取的文件：`target/doc/<package>.api.json`，并打印它的路径。文件中是页面显示的模块和项，每个项都有种类、名称、签名、文档、行号和成员；从私有模块重新导出的项在 `origin` 中写明它来自的模块。文件以 `"format_version": 1` 开头，规范的 `nabi doc` 一节列出了所有字段。
+
+```text
+$ nabi doc --format json -q
+./target/doc/mathx.api.json
+```
+
+要为没有读过的包生成文档，例如下载来的包，请加上 `--sandbox`。这时 `include_str!` 和 `include_bytes!` 只读取包内的文件，不下载任何东西（与 `--offline` 一样，依赖必须已 vendor 或已在缓存中），也不运行包的 `nabi.nabion` 固定的工具链。指向包外的 include 是错误，并说明该写什么：
+
+```text
+$ nabi doc --sandbox
+ Documenting mathx (.)
+error[E0122]: `include_str!` cannot read "../../secret.txt": it is outside the package (/home/me/mathx), and `--sandbox` reads only files inside it; move the file into the package and name it relative to this one
+...
+```
+
+无论是否带 `--sandbox`，`nabi doc` 都不会编译包的 C 源文件，也不会运行它构建的东西。
+
 ## 编辑器：`nabils`
 
 `nabils` 是一个 LSP（Language Server Protocol）服务器。它提供诊断、悬停提示、跳转到定义、查找引用、重命名、文档符号、补全、签名帮助、快速修复和格式化。补全会提供作用域中的局部变量、值的成员（`xs.` 列出 `List` 的公开方法）以及 `use` 之后的路径。悬停提示和跳转到定义也能深入标准库。快速修复会应用诊断建议的修复，补上缺少的 `;` 或 `use`，并为缺少的包运行 `nabi add`。重命名会拒绝库中的项、关键字和来自其他文件的名字，并说明原因。诊断跟随你的输入，而不是你的保存：每次编辑都会在后台重新检查，在此期间，悬停提示、补全和跳转到定义会立即根据上一次成功的检查作答。所以从网页粘贴来的字符（零宽空格、代替 `-` 的 `−`、弯引号）、孤立的组合标记、格式错误的数字、错误的转义，或者没有处理器接受的字面量后缀（注册的是 `hz` 时写的 `10Hz`），都会立即被标出，附带编译器自己的消息；在修复方法明确时，还会提供写好修复的快速修复。每个文件都用它所在包的依赖来检查，所以包含多个包的文件夹也能正常工作；通过快速修复添加的依赖，或者编辑并保存 `nabi.nabion` 添加的依赖，不用重启服务器就能找到。`nabi lsp` 是同一个服务器。它通过标准 IO 通信，所以任何支持 LSP 的编辑器只需告诉它要运行的命令（编辑器附加的 `--stdio` 也能接受）。文件有类型错误时，悬停提示仍会作答：使用那次检查得出的类型，否则使用上一次通过的检查。在终端中手动启动时，`nabils` 只会说明它应由编辑器启动。

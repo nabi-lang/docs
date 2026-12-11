@@ -362,6 +362,24 @@ $ nabi doc
 
 `target/doc/` gets HTML for the public (`pub`) items of the package and its dependencies, plus a search index: `target/doc/<package>/index.html` for the package, and one page per public module (`<package>/geo.html`, `<package>/geo/shapes.html`). Each page's sidebar lists the package's dependencies, linked to their pages, and the search finds items in all the documented packages. An item that a `pub use` brings in from a private module is shown on the page that re-exports it, as if it were declared there; a re-export of an item a public module shows links to that module's page. The pages look like this site's [standard library API](../std/core/index.html) and follow the same rules, and they work offline, opened straight from the disk.
 
+`nabi doc --format json` (or `--format nabion`) writes the package's public API as one file instead of the pages, for a program to read: `target/doc/<package>.api.json`, whose path it prints. It holds the modules and items the pages show, each item with its kind, name, signature, doc, line and members; an item re-exported from a private module names the module it comes from in `origin`. The file starts with `"format_version": 1`, and the spec's `nabi doc` section lists every field.
+
+```text
+$ nabi doc --format json -q
+./target/doc/mathx.api.json
+```
+
+To document a package you have not read, one you downloaded for instance, add `--sandbox`. `include_str!` and `include_bytes!` then read only files inside the package, nothing is downloaded (dependencies must already be vendored or in the cache, as with `--offline`), and a toolchain the package's `nabi.nabion` pins is not run. An include that reaches outside the package is an error that says what to write:
+
+```text
+$ nabi doc --sandbox
+ Documenting mathx (.)
+error[E0122]: `include_str!` cannot read "../../secret.txt": it is outside the package (/home/me/mathx), and `--sandbox` reads only files inside it; move the file into the package and name it relative to this one
+...
+```
+
+With or without `--sandbox`, `nabi doc` never compiles a package's C sources or runs anything it builds.
+
 ## Editors: `nabils`
 
 `nabils` is an LSP (Language Server Protocol) server. It provides diagnostics, hover, go to definition, find references, rename, document symbols, completion, signature help, quick fixes, and formatting. Completion offers the locals in scope, the members of a value (`xs.` lists the public methods of `List`), and paths after `use`. Hover and go to definition reach into the standard library too. Quick fixes apply the fix a diagnostic suggests, add a missing `;` or `use`, and run `nabi add` for a missing package. Rename refuses library items, keywords and names from other files, and says why. Diagnostics follow your typing, not your saves: each edit is checked again in the background, and hover, completion and go to definition answer at once from the last good check meanwhile, so a character pasted from a web page (a zero-width space, `−` for `-`, curly quotes), a lone combining mark, a malformed number, a bad escape or a literal suffix no handler takes (`10Hz` where `hz` is registered) is marked at once, with the compiler's own message and, where the fix is plain, a quick fix that writes it. Each file is checked with the dependencies of its own package, so a folder that holds several packages works, and a dependency added by the quick fix or by editing and saving `nabi.nabion` is found without restarting the server. `nabi lsp` is the same server. It communicates over standard IO, so any editor with LSP support only needs to be told the command to run (a `--stdio` the editor adds is accepted). Hover keeps answering while the file has a type error: from what that check typed, else from the last check that passed. Started by hand in a terminal, `nabils` only says that an editor starts it.

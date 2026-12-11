@@ -362,6 +362,24 @@ $ nabi doc
 
 `target/doc/` 會產生套件及其相依套件的公開（`pub`）項目的 HTML，外加一份搜尋索引：套件本身是 `target/doc/<package>/index.html`，每個公開模組各一頁（`<package>/geo.html`、`<package>/geo/shapes.html`）。每頁的側邊欄會列出套件的相依套件，並連結到它們的頁面，搜尋則能找到所有已產生文件的套件中的項目。透過 `pub use` 從私有模組引入的項目，會顯示在重新匯出它的頁面上，就像是在那裡宣告的一樣；重新匯出某個公開模組已顯示的項目時，則會連結到該模組的頁面。這些頁面的外觀與本站的[標準函式庫 API](../../std/core/index.html) 相同，也遵循相同的規則，而且可以離線使用，直接從磁碟開啟即可。
 
+`nabi doc --format json`（或 `--format nabion`）不產生頁面，而是把套件的公開 API 寫成一個供程式讀取的檔案：`target/doc/<package>.api.json`，並印出它的路徑。檔案中是頁面顯示的模組與項目，每個項目都有種類、名稱、簽章、文件、行號與成員；從私有模組重新匯出的項目在 `origin` 中寫明它來自的模組。檔案以 `"format_version": 1` 開頭，規格的 `nabi doc` 一節列出所有欄位。
+
+```text
+$ nabi doc --format json -q
+./target/doc/mathx.api.json
+```
+
+要為沒有讀過的套件產生文件，例如下載來的套件，請加上 `--sandbox`。這時 `include_str!` 與 `include_bytes!` 只讀取套件內的檔案，不下載任何東西（與 `--offline` 一樣，相依套件必須已 vendor 或已在快取中），也不執行套件的 `nabi.nabion` 所固定的工具鏈。指向套件外的 include 是錯誤，並說明該寫什麼：
+
+```text
+$ nabi doc --sandbox
+ Documenting mathx (.)
+error[E0122]: `include_str!` cannot read "../../secret.txt": it is outside the package (/home/me/mathx), and `--sandbox` reads only files inside it; move the file into the package and name it relative to this one
+...
+```
+
+無論是否帶 `--sandbox`，`nabi doc` 都不會編譯套件的 C 原始檔，也不會執行它建置的東西。
+
 ## 編輯器：`nabils`
 
 `nabils` 是 LSP（Language Server Protocol）伺服器。它提供診斷、懸停提示、跳到定義、尋找參照、重新命名、文件符號、自動完成、簽章說明、快速修正和格式化。自動完成會提供作用域中的區域變數、值的成員（`xs.` 會列出 `List` 的公開方法），以及 `use` 後面的路徑。懸停提示和跳到定義也能深入標準函式庫。快速修正會套用診斷建議的修正、補上缺少的 `;` 或 `use`，並為缺少的套件執行 `nabi add`。重新命名會拒絕函式庫項目、關鍵字和來自其他檔案的名稱，並說明原因。診斷跟著你的輸入走，而不是跟著存檔：每次編輯都會在背景重新檢查，在這期間，懸停提示、自動完成和跳到定義會立即以上一次成功的檢查結果回應，所以從網頁貼上的字元（零寬度空格、用 `−` 代替 `-`、彎引號）、單獨的組合符號、格式錯誤的數字、錯誤的跳脫序列，或沒有任何處理器接受的字面值後綴（已註冊的是 `hz` 時寫成 `10Hz`），都會立刻被標示出來，並附上編譯器本身的訊息；修正方式很明確時，還會提供寫入修正的快速修正。每個檔案都以它所屬套件的相依套件來檢查，所以包含多個套件的資料夾也能正常運作，而透過快速修正新增、或編輯並儲存 `nabi.nabion` 而新增的相依套件，不必重新啟動伺服器就能找到。`nabi lsp` 是同一個伺服器。它透過標準 IO 通訊，所以任何支援 LSP 的編輯器只需要知道要執行的指令（編輯器自行加上的 `--stdio` 也能接受）。檔案有型別錯誤時，懸停提示仍會繼續回應：依據該次檢查已推得的型別，否則依據上一次通過的檢查。在終端機中手動啟動時，`nabils` 只會說明它應由編輯器啟動。
