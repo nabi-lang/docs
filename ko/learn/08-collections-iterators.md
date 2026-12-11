@@ -28,7 +28,7 @@ println(f"{xs:?} first={xs.first():?}");
 [0, 3, 5, 7] first=0
 ```
 
-`List`, `Dict`, `Set`은 **참조 핸들(reference handle)**입니다. `let ys = xs;`로 대입하거나 함수 인자로 넘기면 같은 컬렉션을 공유합니다. 독립된 복사본이 필요하면 `clone()`을 호출합니다.
+`List`, `Dict`, `Set`은 **참조 핸들**(reference handle)입니다. `let ys = xs;`로 대입하거나 함수 인자로 넘기면 같은 컬렉션을 공유합니다. 독립된 복사본이 필요하면 `clone()`을 호출합니다.
 
 ```nabi
 let xs = [1, 2];
@@ -192,7 +192,7 @@ println(f"{seen:?} {seen.range(10..50).collect::<List<i64>>():?} {seen.lower(19)
 
 ## 반복자와 어댑터
 
-`for x in collection`은 `Iterator`로 동작합니다. 컬렉션의 `iter()`가 반환한 반복자 위에 `map`, `filter`, `enumerate`, `zip`, `take`, `skip`, `rev`, `step_by`, `chain` 같은 **어댑터(adapter)**를 이어 붙일 수 있습니다. 어댑터는 미리 계산하지 않습니다. `collect`, `sum`, `fold`, `count`처럼 값을 실제로 소비하는 메서드를 호출해야 실행됩니다.
+`for x in collection`은 `Iterator`로 동작합니다. 컬렉션의 `iter()`가 반환한 반복자 위에 `map`, `filter`, `enumerate`, `zip`, `take`, `skip`, `rev`, `step_by`, `chain` 같은 **어댑터**(adapter)를 이어 붙일 수 있습니다. 어댑터는 미리 계산하지 않습니다. `collect`, `sum`, `fold`, `count`처럼 값을 실제로 소비하는 메서드를 호출해야 실행됩니다.
 
 ```nabi
 let xs = [1, 2, 3, 4, 5, 6];
@@ -270,7 +270,7 @@ for v in (Countdown { n: 5 }).filter(|v| v % 2 == 1) { println(f"{v}"); }
 1
 ```
 
-상태를 직접 관리하기 번거로우면 **제너레이터(generator)**를 씁니다. `yield fn`은 본체가 `yield value;`로 값을 하나씩 내보내는 함수입니다. 호출하면 반복자(`GenIter<T>`)를 반환합니다. 끝없이 값을 내는 제너레이터여도 됩니다. 필요한 만큼만 `take`로 가져가면 됩니다. 표현식 자리에서는 `yield { ... }` 블록으로 바로 만들 수도 있습니다.
+상태를 직접 관리하기 번거로우면 **제너레이터**(generator)를 씁니다. `yield fn`은 본체가 `yield value;`로 값을 하나씩 내보내는 함수입니다. 호출하면 반복자(`GenIter<T>`)를 반환합니다. 끝없이 값을 내는 제너레이터여도 됩니다. 필요한 만큼만 `take`로 가져가면 됩니다. 표현식 자리에서는 `yield { ... }` 블록으로 바로 만들 수도 있습니다.
 
 ```nabi
 yield fn fib() -> i64 {
