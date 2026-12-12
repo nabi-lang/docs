@@ -54,7 +54,7 @@ $ wasmtime run --dir . --env LANG=C -S inherit-network -S allow-ip-name-lookup a
 - `-S inherit-network`는 소켓을, `-S allow-ip-name-lookup`은 이름 조회를 허락합니다.
 - 프로그램의 인자는 모듈 뒤에 씁니다.
 
-컴포넌트는 성공인지 실패인지만 알립니다. 0이 아닌 종료 코드는 모두 호스트에 1로 갑니다. preview 1 모듈은 코드를 그대로 넘깁니다.
+컴포넌트와 preview 1 모듈 모두 프로그램의 종료 코드를 그대로 넘깁니다. `exit-with-code`(`wasi:cli/exit`의 일부)가 없는 호스트는 컴포넌트에서 성공인지 실패인지만 받습니다. 0이 아닌 코드는 모두 1로 갑니다.
 
 ### 스레드
 

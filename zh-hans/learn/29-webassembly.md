@@ -54,7 +54,7 @@ $ wasmtime run --dir . --env LANG=C -S inherit-network -S allow-ip-name-lookup a
 - `-S inherit-network` 允许使用套接字，`-S allow-ip-name-lookup` 允许名称查询。
 - 程序的参数写在模块之后。
 
-组件只报告成功或失败：任何非零退出码到达宿主时都是 1。preview 1 模块会原样传递退出码。
+组件和 preview 1 模块都会原样传递程序的退出码。没有 `exit-with-code`（`wasi:cli/exit` 的一部分）的宿主只能从组件得到成功或失败：任何非零退出码到达时都是 1。
 
 ### 线程
 
