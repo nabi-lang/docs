@@ -54,7 +54,7 @@ $ wasmtime run --dir . --env LANG=C -S inherit-network -S allow-ip-name-lookup a
 - `-S inherit-network` allows sockets, `-S allow-ip-name-lookup` name lookups.
 - Arguments for the program come after the module.
 
-A component reports only success or failure: any nonzero exit code reaches the host as 1. A preview 1 module passes the code on.
+A component and a preview 1 module both pass the program's exit code on. A host without `exit-with-code` (part of `wasi:cli/exit`) gets only success or failure from a component: any nonzero code reaches it as 1.
 
 ### Threads
 

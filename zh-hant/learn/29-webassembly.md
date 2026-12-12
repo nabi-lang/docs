@@ -54,7 +54,7 @@ $ wasmtime run --dir . --env LANG=C -S inherit-network -S allow-ip-name-lookup a
 - `-S inherit-network` 允許使用通訊端，`-S allow-ip-name-lookup` 允許名稱查詢。
 - 程式的引數寫在模組之後。
 
-元件只回報成功或失敗：任何非零的結束碼到達宿主時都是 1。preview 1 模組會原樣傳遞結束碼。
+元件與 preview 1 模組都會原樣傳遞程式的結束碼。沒有 `exit-with-code`（`wasi:cli/exit` 的一部分）的宿主只能從元件得到成功或失敗：任何非零的結束碼到達時都是 1。
 
 ### 執行緒
 
