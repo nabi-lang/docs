@@ -714,6 +714,19 @@ $ nabi build
 nabi: error: system library `z` (pkg-config `zlib`) not found for x86_64-unknown-linux-gnu (looked in pkg-config (zlib.pc)): install it with `sudo apt install zlib1g-dev` (or your distribution's package of it), or set PKG_CONFIG_PATH to the directory holding zlib.pc
 ```
 
+### 依目標
+
+`native` 的每個項目都像相依套件一樣接受 `target:`：目標名稱或 `cfg(..)`。對其他目標的建置會省略該項目。鍵是唯一的，所以以兩種方式取得同一個函式庫要用兩個鍵；下面的 SDL3 在 Linux 上用系統的，在其他地方用預先建置的原生套件：
+
+```nabion
+    native: {
+        "sdl3": Dep::native("^3.4", target: "cfg(not(target_os = \"linux\"))"),
+        "sdl3-system": Dep::system(pkg_config: "sdl3", target: "cfg(target_os = \"linux\")"),
+    },
+```
+
+不論目標為何，`nabi.lock` 都記錄每個項目，所以一個鎖定檔適用於所有建置。
+
 ## Apple 框架
 
 在 macOS 上，系統 API 以框架（framework）的形式提供。用 `kind = "framework"`，或在 `nabi.nabion` 中用 `Dep::framework()` 連結框架，然後呼叫它的 C 函式：
@@ -860,6 +873,16 @@ $ nabi build --target=wasm32-wasip2
 
 最後一個指令也會把套件的 C 程式碼編譯成 wasm32。Linux glibc 和 wasm32 目標不需要其他東西，因為工具鏈附帶了它們的 C 標頭檔和 C 函式庫（musl 目標則請用 `--sysroot` 提供標頭檔）。Apple 目標使用 macOS SDK，而 Windows 目標在 Windows 主機上使用 Windows SDK 和 Visual Studio 的標頭檔。
 
+只有部分目標需要的 C 放進帶 `target:` 的區塊中。這時 `c` 是區塊的清單，建置合併其目標符合之區塊的 `sources`、`include`、`define` 與 `flags`：
+
+```nabion
+    c: [
+        { sources: ["c/shim.c"], include: ["include"] },
+        { sources: ["c/win.c"], target: "cfg(target_os = \"windows\")" },
+        { define: { "USE_X11": "1" }, target: "cfg(target_os = \"linux\")" },
+    ],
+```
+
 ### 無法編譯的內容
 
 有些 C 在 Nabi 的程式碼產生器中還沒有對應的功能。這些都是錯誤，而每個錯誤都會告訴你改寫成什麼：
@@ -921,6 +944,7 @@ if n == 0 {
 - `#[export] pub extern "C" fn` 把函式匯出給 C。
 - `nabi build --crate-type=cdylib`（或 `lib: { kind: "cdylib" }`）會產生 C 或 Python 能載入的共用函式庫，以及它的 C 標頭檔。
 - `Dep::system(..)` 找出已安裝的 C 函式庫；`Dep::framework()` 和 `kind = "framework"` 連結 Apple 框架。
+- `native` 項目或 `c` 區塊上的 `target:` 讓它只用於符合之目標的建置。
 - `nabi cc`（也就是 `nabicc`）以 gcc 的選項編譯 C，搭配 make 時用 `CC="nabi cc"`；`nabi.nabion` 的 `c` 欄位會用它編譯套件的 C 原始檔。
 - 把危險的呼叫侷限在小型的 `unsafe` 函式中，對外公開安全的函式。
 - `unsafe trait`（例如 `Pod`）以 `unsafe impl` 實作；`#[derive(Pod)]` 會為 `#[repr(C)]` 結構寫出這個 impl。

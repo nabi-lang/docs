@@ -714,6 +714,19 @@ $ nabi build
 nabi: error: system library `z` (pkg-config `zlib`) not found for x86_64-unknown-linux-gnu (looked in pkg-config (zlib.pc)): install it with `sudo apt install zlib1g-dev` (or your distribution's package of it), or set PKG_CONFIG_PATH to the directory holding zlib.pc
 ```
 
+### 타깃별로
+
+`native`의 각 항목은 의존처럼 `target:`을 받습니다. 타깃 이름이나 `cfg(..)`입니다. 다른 타깃의 빌드는 그 항목을 뺍니다. 키는 하나씩이므로 한 라이브러리를 두 방식으로 가져오려면 키가 둘입니다. 아래에서 SDL3는 Linux에서는 시스템의 것이고, 다른 곳에서는 미리 빌드한 native 패키지입니다:
+
+```nabion
+    native: {
+        "sdl3": Dep::native("^3.4", target: "cfg(not(target_os = \"linux\"))"),
+        "sdl3-system": Dep::system(pkg_config: "sdl3", target: "cfg(target_os = \"linux\")"),
+    },
+```
+
+`nabi.lock`은 타깃과 상관없이 모든 항목을 적으므로, 잠금 파일 하나로 모든 빌드를 합니다.
+
 ## Apple 프레임워크
 
 macOS에서 시스템 API는 프레임워크로 옵니다. `kind = "framework"`나 `nabi.nabion`의 `Dep::framework()`로 링크하고 C 함수를 부릅니다.
@@ -860,6 +873,16 @@ $ nabi build --target=wasm32-wasip2
 
 마지막 명령은 패키지의 C도 wasm32용으로 컴파일합니다. Linux glibc와 wasm32 타깃은 더 필요한 것이 없습니다. toolchain이 그 C 헤더와 C 라이브러리를 담고 있기 때문입니다(musl 타깃은 `--sysroot`로 헤더를 주세요). Apple 타깃은 macOS SDK를, Windows 타깃은 Windows 호스트의 Windows SDK와 Visual Studio 헤더를 씁니다.
 
+일부 타깃에만 필요한 C는 `target:`이 있는 블록에 넣습니다. 그러면 `c`는 블록의 목록이고, 빌드는 타깃이 맞는 블록의 `sources`, `include`, `define`, `flags`를 이어 붙입니다:
+
+```nabion
+    c: [
+        { sources: ["c/shim.c"], include: ["include"] },
+        { sources: ["c/win.c"], target: "cfg(target_os = \"windows\")" },
+        { define: { "USE_X11": "1" }, target: "cfg(target_os = \"linux\")" },
+    ],
+```
+
 ### 컴파일하지 않는 것
 
 어떤 C는 아직 Nabi의 코드 생성기에 대응하는 것이 없습니다. 다음은 에러이고, 각 에러는 대신 무엇을 쓸지 알립니다.
@@ -921,6 +944,7 @@ if n == 0 {
 - `#[export] pub extern "C" fn`은 함수를 C로 내보냅니다.
 - `nabi build --crate-type=cdylib`(또는 `lib: { kind: "cdylib" }`)은 C나 Python이 불러오는 공유 라이브러리와 그 C 헤더를 만듭니다.
 - `Dep::system(..)`은 설치된 C 라이브러리를 찾고, `Dep::framework()`와 `kind = "framework"`는 Apple 프레임워크를 링크합니다.
+- `native` 항목이나 `c` 블록의 `target:`은 맞는 타깃의 빌드에서만 그것을 씁니다.
 - `nabi cc`(`nabicc`도)는 gcc의 옵션으로 C를 컴파일하고, make에서는 `CC="nabi cc"`로 씁니다. `nabi.nabion`의 `c` 필드는 패키지의 C 소스를 그것으로 컴파일합니다.
 - 위험한 호출은 작은 `unsafe` 함수에 가두고, 밖에는 안전한 함수를 드러냅니다.
 - `unsafe trait`(`Pod` 등)는 `unsafe impl`로 구현합니다. `#[repr(C)]` struct에는 `#[derive(Pod)]`가 그 impl을 써 줍니다.

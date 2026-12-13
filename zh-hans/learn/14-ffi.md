@@ -714,6 +714,19 @@ $ nabi build
 nabi: error: system library `z` (pkg-config `zlib`) not found for x86_64-unknown-linux-gnu (looked in pkg-config (zlib.pc)): install it with `sudo apt install zlib1g-dev` (or your distribution's package of it), or set PKG_CONFIG_PATH to the directory holding zlib.pc
 ```
 
+### 按目标
+
+`native` 的每个条目都像依赖一样接受 `target:`：目标名或 `cfg(..)`。针对其他目标的构建会去掉该条目。键是唯一的，所以以两种方式取得同一个库要用两个键；下面的 SDL3 在 Linux 上用系统的，在其他地方用预构建的原生包：
+
+```nabion
+    native: {
+        "sdl3": Dep::native("^3.4", target: "cfg(not(target_os = \"linux\"))"),
+        "sdl3-system": Dep::system(pkg_config: "sdl3", target: "cfg(target_os = \"linux\")"),
+    },
+```
+
+无论目标是什么，`nabi.lock` 都记录每个条目，所以一个锁文件适用于所有构建。
+
 ## Apple 框架
 
 在 macOS 上，系统 API 以框架的形式提供。用 `kind = "framework"` 或在 `nabi.nabion` 中用 `Dep::framework()` 链接一个框架，然后调用它的 C 函数：
@@ -860,6 +873,16 @@ $ nabi build --target=wasm32-wasip2
 
 最后一条命令也会把包中的 C 编译为 wasm32。Linux glibc 和 wasm32 目标不需要其他东西，因为工具链自带它们的 C 头文件和 C 库（对于 musl 目标，用 `--sysroot` 提供头文件）。Apple 目标使用 macOS SDK，Windows 目标在 Windows 主机上使用 Windows SDK 和 Visual Studio 的头文件。
 
+只有部分目标需要的 C 放进带 `target:` 的块中。这时 `c` 是块的列表，构建合并其目标匹配的块的 `sources`、`include`、`define` 和 `flags`：
+
+```nabion
+    c: [
+        { sources: ["c/shim.c"], include: ["include"] },
+        { sources: ["c/win.c"], target: "cfg(target_os = \"windows\")" },
+        { define: { "USE_X11": "1" }, target: "cfg(target_os = \"linux\")" },
+    ],
+```
+
 ### 它不能编译什么
 
 有些 C 在 Nabi 的代码生成器中还没有对应的实现。这些都是错误，每个错误都会说明应该改写成什么：
@@ -921,6 +944,7 @@ if n == 0 {
 - `#[export] pub extern "C" fn` 把函数导出给 C。
 - `nabi build --crate-type=cdylib`（或 `lib: { kind: "cdylib" }`）生成供 C 或 Python 加载的共享库及其 C 头文件。
 - `Dep::system(..)` 查找已安装的 C 库；`Dep::framework()` 和 `kind = "framework"` 链接 Apple 框架。
+- `native` 条目或 `c` 块上的 `target:` 让它只用于匹配目标的构建。
 - `nabi cc`（也可用 `nabicc`）用 gcc 的选项编译 C，make 中用 `CC="nabi cc"`；`nabi.nabion` 的 `c` 字段用它编译包中的 C 源代码。
 - 把危险的调用限制在小的 `unsafe` 函数中，对外公开安全的函数。
 - `unsafe trait`（例如 `Pod`）用 `unsafe impl` 实现；`#[derive(Pod)]` 为 `#[repr(C)]` 结构体写出这个 impl。
