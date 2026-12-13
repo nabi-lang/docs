@@ -4,7 +4,7 @@ GitHub Actions 워크플로는 저장소에 토큰을 하나도 저장하지 않
 
 설정은 패키지마다 한 번 합니다.
 
-1. [계정 페이지](https://packages.nabi-lang.org/me)의 **Trusted publishers**에서 패키지, 그 GitHub 저장소(`owner/repo`), 워크플로 파일 이름(`publish.yml`)을 더하고, 작업이 GitHub 환경(environment)에서 실행된다면 그 이름도 적습니다. 패키지의 소유자만 더할 수 있고, 공개가 아직 열리지 않은 지금은 레지스트리 관리자만 더할 수 있습니다. 기록된 소유자가 없는 패키지(레지스트리 관리자가 `nabi publish --index-dir`로 index에 직접 적은 패키지)는 첫 trusted publisher를 관리자에게서 받습니다.
+1. [계정 페이지](https://packages.nabi-lang.org/me)의 **Trusted publishers**에서 패키지, 그 GitHub 저장소(`owner/repo`), 워크플로 파일 이름(`publish.yml`)을 더하고, 작업이 GitHub 환경(environment)에서 실행된다면 그 이름도 적습니다. 패키지의 소유자만 더할 수 있고, 공개가 아직 열리지 않은 지금은 레지스트리 관리자만 더할 수 있습니다. 기록된 소유자가 없는 패키지(레지스트리 관리자가 `nabi publish --index-dir`로 index에 직접 적은 패키지)는 첫 trusted publisher를 관리자에게서 받습니다. 네이티브 패키지는 `native/<이름>`(`native/sdl3`)으로 적고, 워크플로는 `nabi publish --native <파일>`을 실행합니다.
 2. 아래 워크플로를 저장소에 `.github/workflows/publish.yml`로 더합니다. 이 워크플로는 `v*` 태그가 push되면 실행되어, 태그가 `nabi.nabion`의 `version`과 맞는지 확인하고, 작업의 OIDC 토큰(audience `packages.nabi-lang.org`)을 공개 토큰으로 바꾼 뒤, 그 토큰으로 로그인해 공개합니다.
 
 ```yaml

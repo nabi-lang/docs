@@ -4,7 +4,7 @@ A GitHub Actions workflow can publish a package without any token stored in the 
 
 Set it up once per package:
 
-1. On your [account page](https://packages.nabi-lang.org/me), under **Trusted publishers**, add the package, its GitHub repository (`owner/repo`), the workflow's file name (`publish.yml`) and, if the job runs in a GitHub environment, its name. Only the package's owners can add one, and while publishing is not open yet only the registry's maintainers. A package with no owner on record (one the registry's maintainers wrote into the index directly with `nabi publish --index-dir`) gets its first trusted publisher from them.
+1. On your [account page](https://packages.nabi-lang.org/me), under **Trusted publishers**, add the package, its GitHub repository (`owner/repo`), the workflow's file name (`publish.yml`) and, if the job runs in a GitHub environment, its name. Only the package's owners can add one, and while publishing is not open yet only the registry's maintainers. A package with no owner on record (one the registry's maintainers wrote into the index directly with `nabi publish --index-dir`) gets its first trusted publisher from them. For a native package, name it `native/<name>` (`native/sdl3`); the workflow then runs `nabi publish --native <file>`.
 2. Add the workflow below to the repository as `.github/workflows/publish.yml`. It runs when a `v*` tag is pushed, checks that the tag matches `version` in `nabi.nabion`, trades the job's OIDC token (audience `packages.nabi-lang.org`) for a publish token, logs in with it and publishes.
 
 ```yaml

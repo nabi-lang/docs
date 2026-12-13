@@ -4,7 +4,7 @@ GitHub Actions 工作流可以在仓库中不存储任何令牌的情况下发�
 
 每个包只需设置一次：
 
-1. 在你的[账户页面](https://packages.nabi-lang.org/me)的 **Trusted publishers** 下，添加包、它的 GitHub 仓库（`owner/repo`）、工作流的文件名（`publish.yml`），如果任务在某个 GitHub 环境中运行，再加上环境的名称。只有包的所有者可以添加；在发布尚未开放期间，只有注册表的维护者可以添加。没有登记所有者的包（注册表维护者用 `nabi publish --index-dir` 直接写入索引的包）由维护者为它添加第一个可信发布者。
+1. 在你的[账户页面](https://packages.nabi-lang.org/me)的 **Trusted publishers** 下，添加包、它的 GitHub 仓库（`owner/repo`）、工作流的文件名（`publish.yml`），如果任务在某个 GitHub 环境中运行，再加上环境的名称。只有包的所有者可以添加；在发布尚未开放期间，只有注册表的维护者可以添加。没有登记所有者的包（注册表维护者用 `nabi publish --index-dir` 直接写入索引的包）由维护者为它添加第一个可信发布者。原生包写作 `native/<名称>`（`native/sdl3`），工作流随后运行 `nabi publish --native <文件>`。
 2. 把下面的工作流以 `.github/workflows/publish.yml` 添加到仓库中。它在推送 `v*` 标签时运行，检查标签与 `nabi.nabion` 中的 `version` 一致，把任务的 OIDC 令牌（audience 为 `packages.nabi-lang.org`）换成发布令牌，用它登录并发布。
 
 ```yaml
