@@ -670,6 +670,19 @@ println(f"zlib {try! v.to_str()}");
 
 For a large C API, `nabi bindgen libfoo.h > libfoo_sys.nabi` writes the declarations from its header; it needs no C compiler. The output is for one target (`--target`, the host by default), with each C type at that target's size. C's integer types are written with their C names (`int` as `c_int`, `long` as `c_long`), so the declarations keep fitting where sizes differ, and `void *` as `CPtr<c_void>`.
 
+For several targets, list them: `nabi bindgen libfoo.h --target aarch64-apple-darwin,x86_64-unknown-linux-gnu,x86_64-pc-windows-msvc -o src/sys.nabi` binds each and writes one file, with what the targets agree on once and the rest under `#[cfg(..)]`:
+
+```text
+#[cfg(not(target_os = "windows"))]
+#[repr(u32)]
+pub enum foo_mode { .. }
+#[cfg(target_os = "windows")]
+#[repr(i32)]
+pub enum foo_mode { .. }
+```
+
+A target's headers may be on another machine (an Apple SDK, MSVC's): bind it there alone, then `nabi bindgen --merge darwin.nabi linux.nabi windows.nabi -o src/sys.nabi` merges the files the same way.
+
 
 ## Libraries installed on the machine: `Dep::system`
 
