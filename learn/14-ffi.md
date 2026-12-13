@@ -701,6 +701,19 @@ $ nabi build
 nabi: error: system library `z` (pkg-config `zlib`) not found for x86_64-unknown-linux-gnu (looked in pkg-config (zlib.pc)): install it with `sudo apt install zlib1g-dev` (or your distribution's package of it), or set PKG_CONFIG_PATH to the directory holding zlib.pc
 ```
 
+### Per target
+
+Each `native` entry takes `target:`, as a dependency does: a target name or `cfg(..)`. A build for another target leaves the entry out. Keys are unique, so a library taken two ways has two keys; here SDL3 is the system's on Linux and a prebuilt native package elsewhere:
+
+```nabion
+    native: {
+        "sdl3": Dep::native("^3.4", target: "cfg(not(target_os = \"linux\"))"),
+        "sdl3-system": Dep::system(pkg_config: "sdl3", target: "cfg(target_os = \"linux\")"),
+    },
+```
+
+`nabi.lock` still records every entry, whatever the target, so one lock serves every build.
+
 ## Apple frameworks
 
 On macOS, system APIs come as frameworks. Link one with `kind = "framework"`, or with `Dep::framework()` in `nabi.nabion`, and call its C functions:
@@ -847,6 +860,16 @@ $ nabi build --target=wasm32-wasip2
 
 The last one compiles the package's C for wasm32 too. Linux glibc and wasm32 targets need nothing more, because the toolchain ships their C headers and C library (for musl targets, give the headers with `--sysroot`). Apple targets use the macOS SDK, and Windows targets the Windows SDK and Visual Studio headers on a Windows host.
 
+C that only some targets need goes in a block with `target:`. `c` is then a list of blocks, and a build joins the `sources`, `include`, `define` and `flags` of those its target matches:
+
+```nabion
+    c: [
+        { sources: ["c/shim.c"], include: ["include"] },
+        { sources: ["c/win.c"], target: "cfg(target_os = \"windows\")" },
+        { define: { "USE_X11": "1" }, target: "cfg(target_os = \"linux\")" },
+    ],
+```
+
 ### What it does not compile
 
 Some C has no counterpart in Nabi's code generator yet. These are errors, and each error says what to write instead:
@@ -908,6 +931,7 @@ if n == 0 {
 - `#[export] pub extern "C" fn` exports a function to C.
 - `nabi build --crate-type=cdylib` (or `lib: { kind: "cdylib" }`) makes a shared library that C or Python loads, and its C header.
 - `Dep::system(..)` finds an installed C library; `Dep::framework()` and `kind = "framework"` link an Apple framework.
+- `target:` on a `native` entry or a `c` block limits it to builds for the targets it matches.
 - `nabi cc` (also `nabicc`) compiles C with gcc's options, `CC="nabi cc"` for make; the `c` field of `nabi.nabion` compiles a package's C sources with it.
 - Confine dangerous calls to small `unsafe` functions and expose safe functions to the outside.
 - An `unsafe trait` (such as `Pod`) is implemented with `unsafe impl`; `#[derive(Pod)]` writes that impl for a `#[repr(C)]` struct.
