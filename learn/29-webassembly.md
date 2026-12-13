@@ -137,6 +137,64 @@ Exported functions take and return numbers; 64-bit integers are `BigInt`s. Strin
 
 `main` runs to its end before the page draws again, so a long program freezes the page: run it in a Web Worker instead. A browser's main thread cannot block, so there `thread::sleep` and other waits spin until their time is up; in Node.js, and in a Worker of a cross-origin isolated page, they block with `Atomics.wait`.
 
+### JavaScript in a package
+
+A package can bring the JavaScript its Nabi code calls. List the modules in its `nabi.nabion`:
+
+```nabion
+Package {
+    name: "canvas",
+    version: "0.1.0",
+    js: { modules: ["js/canvas.mjs"] },
+}
+```
+
+The file name is the import module: `js/canvas.mjs` provides the functions of `#[link(wasm_import_module = "canvas")]` blocks. To Nabi they are `extern "C"` functions that take and return numbers:
+
+```nabi norun
+#[link(wasm_import_module = "canvas")]
+extern "C" {
+    fn make(w: u32, h: u32) -> u32;
+    fn area(c: u32) -> u32;
+    fn title(c: u32, s: str, n: usize);
+    fn drop(c: u32);
+}
+
+pub fn demo() {
+    let c = unsafe { make(3, 4) };
+    let s = "hello";
+    unsafe { title(c, s, s.len()) };
+    println(f"area {unsafe { area(c) }}");
+    unsafe { drop(c) };
+}
+```
+
+The module's default export receives the program's context and returns the functions. A JS object goes to Nabi as a handle, a `u32` from a `Handles` table; a string or a struct as a pointer into the module's memory, which the context reads:
+
+```js
+export default function (nabi) {
+  const canvases = nabi.handles();
+  return {
+    make: (w, h) => canvases.add({ w, h }),
+    area: (c) => canvases.get(c).w * canvases.get(c).h,
+    title: (c, p, n) => console.log(`title ${nabi.string(p, n)} on ${c}`),
+    drop: (c) => canvases.drop(c),
+  };
+}
+```
+
+When a program that depends on the package is built for `wasm32-unknown-unknown`, `nabi build` copies the module to `js/canvas.mjs` beside the `.wasm` file and writes `app.glue.mjs` there, which imports the modules of every package. `nabi run` and `node nabi.mjs app.wasm` load it on their own; a page passes it to `run` or `load`:
+
+```text
+<script type="module">
+  import { run } from "./nabi.mjs";
+  import glue from "./app.glue.mjs";
+  await run(fetch("app.wasm"), { glue });
+</script>
+```
+
+To call back into the program, the JavaScript calls one of its exports: `nabi.exports.on_click(x, y)` runs `#[export_name("on_click")] extern "C" fn on_click(x: i32, y: i32)`. `nabi publish` checks that the modules are committed, so the package's users get them.
+
 ## Components and WIT
 
 A `wasm32-wasip2` build is a component: its imports and exports are typed interfaces, written in WIT (WebAssembly Interface Types). Strings, lists, records, variants and resources cross as they are, so a component from Nabi can call or serve one from Rust, Go, Python or JavaScript without hand-written glue.
@@ -242,12 +300,13 @@ On one thread, `thread::spawn` panics and `thread::Builder::spawn` throws `Unsup
 - `--target wasm32-wasip2` builds a component, `wasm32-wasip1-threads` a module with threads, `wasm32-unknown-unknown` a module for the browser.
 - `nabi run`, `nabi test` and `nabi bench` run them under wasmtime or node; by hand, grant files with `--dir` and the network with `-S inherit-network`.
 - In the browser, `nabi.mjs` loads the module; `main` runs the program and exported `extern "C"` functions stay callable.
+- A package ships JavaScript for its `wasm_import_module` externs in `js: { modules }`; the build copies it beside the module with `<name>.glue.mjs`.
 - `ffi::wit::export` and `ffi::wit::import` read WIT files and make typed component interfaces.
 - Files, sockets, threads and processes are missing on some targets; such calls throw `Unsupported`.
 
 ## Further reading
 
-- Spec: [Platform targets](../spec/refs-lang/000-meta/006-platform-targets.html#webassembly), [Target availability](../spec/refs-standard-libraries/300-std/index.html#target-availability), [WIT](../spec/refs-standard-libraries/100-bare/108-wit.html)
+- Spec: [Platform targets](../spec/refs-lang/000-meta/006-platform-targets.html#webassembly), [Target availability](../spec/refs-standard-libraries/300-std/index.html#target-availability), [WIT](../spec/refs-standard-libraries/100-bare/108-wit.html), [Package JS glue](../spec/refs-standard-libraries/300-std/317-js.html#package-js-glue)
 - Runners and other targets: [16. Tools](16-tools.html#other-targets)
 - Calling C and exporting functions: [14. FFI Basics](14-ffi.html)
 - Next chapter: [30. Android](30-android.html)

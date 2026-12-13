@@ -137,6 +137,64 @@ calc is ready
 
 `main` 執行結束之前頁面不會重繪，所以耗時的程式會讓頁面卡住：請改在 Web Worker 中執行。瀏覽器的主執行緒不能阻塞，所以在那裡 `thread::sleep` 和其他等待會空轉到時間結束；在 Node.js 中，以及在跨來源隔離（cross-origin isolated）頁面的 Worker 中，它們會用 `Atomics.wait` 阻塞。
 
+### 套件中的 JavaScript
+
+套件可以自帶其 Nabi 程式碼所呼叫的 JavaScript。在套件的 `nabi.nabion` 中列出這些模組：
+
+```nabion
+Package {
+    name: "canvas",
+    version: "0.1.0",
+    js: { modules: ["js/canvas.mjs"] },
+}
+```
+
+檔案名稱就是匯入模組：`js/canvas.mjs` 提供 `#[link(wasm_import_module = "canvas")]` 區塊中的函式。對 Nabi 而言，它們是接受並回傳數字的 `extern "C"` 函式：
+
+```nabi norun
+#[link(wasm_import_module = "canvas")]
+extern "C" {
+    fn make(w: u32, h: u32) -> u32;
+    fn area(c: u32) -> u32;
+    fn title(c: u32, s: str, n: usize);
+    fn drop(c: u32);
+}
+
+pub fn demo() {
+    let c = unsafe { make(3, 4) };
+    let s = "hello";
+    unsafe { title(c, s, s.len()) };
+    println(f"area {unsafe { area(c) }}");
+    unsafe { drop(c) };
+}
+```
+
+模組的預設匯出接收程式的上下文，並回傳這些函式。JS 物件以控制代碼的形式傳給 Nabi，即 `Handles` 表中的一個 `u32`；字串或結構以指向模組記憶體的指標傳遞，由上下文讀取：
+
+```js
+export default function (nabi) {
+  const canvases = nabi.handles();
+  return {
+    make: (w, h) => canvases.add({ w, h }),
+    area: (c) => canvases.get(c).w * canvases.get(c).h,
+    title: (c, p, n) => console.log(`title ${nabi.string(p, n)} on ${c}`),
+    drop: (c) => canvases.drop(c),
+  };
+}
+```
+
+當相依於該套件的程式為 `wasm32-unknown-unknown` 建置時，`nabi build` 把模組複製到 `.wasm` 檔案旁邊的 `js/canvas.mjs`，並在那裡寫入匯入所有套件之模組的 `app.glue.mjs`。`nabi run` 與 `node nabi.mjs app.wasm` 會自行載入它；頁面則把它傳給 `run` 或 `load`：
+
+```text
+<script type="module">
+  import { run } from "./nabi.mjs";
+  import glue from "./app.glue.mjs";
+  await run(fetch("app.wasm"), { glue });
+</script>
+```
+
+要回呼程式，JavaScript 呼叫程式的某個匯出：`nabi.exports.on_click(x, y)` 執行 `#[export_name("on_click")] extern "C" fn on_click(x: i32, y: i32)`。`nabi publish` 會檢查這些模組是否已提交，因此套件的使用者能取得它們。
+
 ## 元件與 WIT
 
 `wasm32-wasip2` 建置出的是一個元件：它的匯入與匯出是以 WIT（WebAssembly Interface Types）撰寫的具型別介面。字串、串列、record、variant 與 resource 都能原樣傳遞，所以用 Nabi 撰寫的元件不需手寫黏合程式碼，就能呼叫以 Rust、Go、Python 或 JavaScript 撰寫的元件，或為它們提供服務。
@@ -242,12 +300,13 @@ error[E0128]: `ffi::wit` builds a WebAssembly component: it needs `--target wasm
 - `--target wasm32-wasip2` 建置元件，`wasm32-wasip1-threads` 建置具備執行緒的模組，`wasm32-unknown-unknown` 建置給瀏覽器使用的模組。
 - `nabi run`、`nabi test` 和 `nabi bench` 用 wasmtime 或 node 執行它們；手動執行時，用 `--dir` 允許檔案存取，用 `-S inherit-network` 允許網路。
 - 在瀏覽器中，`nabi.mjs` 載入模組；`main` 執行程式，匯出的 `extern "C"` 函式之後仍可呼叫。
+- 套件在 `js: { modules }` 中附帶其 `wasm_import_module` extern 所需的 JavaScript；建置把它複製到模組旁邊，並產生 `<name>.glue.mjs`。
 - `ffi::wit::export` 與 `ffi::wit::import` 讀取 WIT 檔案，產生具型別的元件介面。
 - 有些目標缺少檔案、通訊端、執行緒或行程；這類呼叫會擲回 `Unsupported`。
 
 ## 延伸閱讀
 
-- 規格：[平台目標](../spec/refs-lang/000-meta/006-platform-targets.html#webassembly)、[目標可用性](../spec/refs-standard-libraries/300-std/index.html#目標可用性)、[WIT](../spec/refs-standard-libraries/100-bare/108-wit.html)
+- 規格：[平台目標](../spec/refs-lang/000-meta/006-platform-targets.html#webassembly)、[目標可用性](../spec/refs-standard-libraries/300-std/index.html#目標可用性)、[WIT](../spec/refs-standard-libraries/100-bare/108-wit.html)、[套件的 JS 黏合程式碼](../spec/refs-standard-libraries/300-std/317-js.html#套件的-js-黏合程式碼)
 - 執行器與其他目標：[16. 工具](16-tools.html#其他目標)
 - 呼叫 C 與匯出函式：[14. FFI 基礎](14-ffi.html)
 - 下一章：[30. Android](30-android.html)
