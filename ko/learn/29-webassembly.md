@@ -137,6 +137,64 @@ calc is ready
 
 `main`은 끝까지 실행된 뒤에야 페이지가 다시 그려지므로, 오래 걸리는 프로그램은 페이지를 멈추게 합니다. 그럴 때는 Web Worker에서 실행합니다. 브라우저의 메인 스레드는 블록할 수 없어서, 거기서는 `thread::sleep`과 다른 대기가 시간이 다 될 때까지 바쁘게 돕니다. Node.js와 cross-origin isolated 페이지의 Worker에서는 `Atomics.wait`로 블록합니다.
 
+### 패키지의 JavaScript
+
+패키지는 그 Nabi 코드가 부르는 JavaScript를 함께 가져올 수 있습니다. 모듈은 패키지의 `nabi.nabion`에 적습니다.
+
+```nabion
+Package {
+    name: "canvas",
+    version: "0.1.0",
+    js: { modules: ["js/canvas.mjs"] },
+}
+```
+
+파일 이름이 import 모듈입니다. `js/canvas.mjs`는 `#[link(wasm_import_module = "canvas")]` 블록의 함수를 제공합니다. Nabi에서 이 함수들은 숫자를 받고 돌려주는 `extern "C"` 함수입니다.
+
+```nabi norun
+#[link(wasm_import_module = "canvas")]
+extern "C" {
+    fn make(w: u32, h: u32) -> u32;
+    fn area(c: u32) -> u32;
+    fn title(c: u32, s: str, n: usize);
+    fn drop(c: u32);
+}
+
+pub fn demo() {
+    let c = unsafe { make(3, 4) };
+    let s = "hello";
+    unsafe { title(c, s, s.len()) };
+    println(f"area {unsafe { area(c) }}");
+    unsafe { drop(c) };
+}
+```
+
+모듈의 default export는 프로그램의 컨텍스트를 받아 함수들을 돌려줍니다. JS 객체는 핸들, 곧 `Handles` 테이블의 `u32`로 Nabi에 넘어갑니다. 문자열이나 구조체는 모듈의 메모리를 가리키는 포인터로 넘어가고, 컨텍스트가 그것을 읽습니다.
+
+```js
+export default function (nabi) {
+  const canvases = nabi.handles();
+  return {
+    make: (w, h) => canvases.add({ w, h }),
+    area: (c) => canvases.get(c).w * canvases.get(c).h,
+    title: (c, p, n) => console.log(`title ${nabi.string(p, n)} on ${c}`),
+    drop: (c) => canvases.drop(c),
+  };
+}
+```
+
+이 패키지에 의존하는 프로그램을 `wasm32-unknown-unknown`용으로 빌드하면, `nabi build`가 모듈을 `.wasm` 파일 옆의 `js/canvas.mjs`로 복사하고, 모든 패키지의 모듈을 import하는 `app.glue.mjs`를 그곳에 씁니다. `nabi run`과 `node nabi.mjs app.wasm`은 이 파일을 알아서 불러옵니다. 페이지는 이 파일을 `run`이나 `load`에 넘깁니다.
+
+```text
+<script type="module">
+  import { run } from "./nabi.mjs";
+  import glue from "./app.glue.mjs";
+  await run(fetch("app.wasm"), { glue });
+</script>
+```
+
+프로그램을 다시 부르려면 JavaScript가 프로그램이 내보낸 함수 하나를 부릅니다. `nabi.exports.on_click(x, y)`는 `#[export_name("on_click")] extern "C" fn on_click(x: i32, y: i32)`를 실행합니다. `nabi publish`는 모듈이 커밋되어 있는지 검사하므로, 패키지를 쓰는 사람도 모듈을 받습니다.
+
 ## 컴포넌트와 WIT
 
 `wasm32-wasip2` 빌드는 컴포넌트(component)입니다. 컴포넌트의 import와 export는 WIT(WebAssembly Interface Types)로 쓴 타입 있는 인터페이스입니다. 문자열, 리스트, record, variant, resource가 그대로 오가므로, Nabi로 만든 컴포넌트는 손으로 쓴 접착 코드 없이 Rust, Go, Python, JavaScript로 만든 컴포넌트를 부르거나 그 컴포넌트에 기능을 제공할 수 있습니다.
@@ -242,12 +300,13 @@ error[E0128]: `ffi::wit` builds a WebAssembly component: it needs `--target wasm
 - `--target wasm32-wasip2`는 컴포넌트를, `wasm32-wasip1-threads`는 스레드가 있는 모듈을, `wasm32-unknown-unknown`은 브라우저용 모듈을 빌드합니다.
 - `nabi run`, `nabi test`, `nabi bench`는 wasmtime이나 node로 실행합니다. 직접 실행할 때는 `--dir`로 파일을, `-S inherit-network`로 네트워크를 허락합니다.
 - 브라우저에서는 `nabi.mjs`가 모듈을 불러옵니다. `main`이 프로그램을 실행하고, 내보낸 `extern "C"` 함수는 그 뒤에도 부를 수 있습니다.
+- 패키지는 `wasm_import_module` extern이 쓸 JavaScript를 `js: { modules }`에 담아 함께 제공합니다. 빌드는 그것을 `<name>.glue.mjs`와 함께 모듈 옆에 둡니다.
 - `ffi::wit::export`와 `ffi::wit::import`는 WIT 파일을 읽어 타입 있는 컴포넌트 인터페이스를 만듭니다.
 - 일부 타깃에는 파일, 소켓, 스레드, 프로세스가 없습니다. 그런 호출은 `Unsupported`를 던집니다.
 
 ## 더 읽을거리
 
-- 사양: [플랫폼 타깃](../spec/refs-lang/000-meta/006-platform-targets.html#webassembly), [타깃 가용성](../spec/refs-standard-libraries/300-std/index.html#타깃-가용성), [WIT](../spec/refs-standard-libraries/100-bare/108-wit.html)
+- 사양: [플랫폼 타깃](../spec/refs-lang/000-meta/006-platform-targets.html#webassembly), [타깃 가용성](../spec/refs-standard-libraries/300-std/index.html#타깃-가용성), [WIT](../spec/refs-standard-libraries/100-bare/108-wit.html), [패키지의 JS 접착 코드](../spec/refs-standard-libraries/300-std/317-js.html#패키지의-js-접착-코드)
 - 러너와 다른 타깃: [16. 도구](16-tools.html#다른-타깃)
 - C 호출과 함수 내보내기: [14. FFI 기초](14-ffi.html)
 - 다음 장: [30. Android](30-android.html)
