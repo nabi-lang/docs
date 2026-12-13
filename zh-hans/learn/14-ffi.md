@@ -670,6 +670,19 @@ println(f"zlib {try! v.to_str()}");
 
 对于大型的 C API，`nabi bindgen libfoo.h > libfoo_sys.nabi` 会根据头文件写出声明；它不需要 C 编译器。输出针对一个目标（`--target`，默认为主机），每个 C 类型采用该目标上的大小。C 的整数类型用它们的 C 名称书写（`int` 写作 `c_int`，`long` 写作 `c_long`），因此在大小不同的目标上声明依然匹配；`void *` 写作 `CPtr<c_void>`。
 
+有多个目标时，把它们列出来：`nabi bindgen libfoo.h --target aarch64-apple-darwin,x86_64-unknown-linux-gnu,x86_64-pc-windows-msvc -o src/sys.nabi` 会为每个目标生成绑定并写成一个文件，各目标相同的部分只写一次，其余部分加上 `#[cfg(..)]`：
+
+```text
+#[cfg(not(target_os = "windows"))]
+#[repr(u32)]
+pub enum foo_mode { .. }
+#[cfg(target_os = "windows")]
+#[repr(i32)]
+pub enum foo_mode { .. }
+```
+
+某个目标的头文件可能在另一台机器上（Apple SDK、MSVC）：在那台机器上单独生成，再用 `nabi bindgen --merge darwin.nabi linux.nabi windows.nabi -o src/sys.nabi` 以同样方式合并这些文件。
+
 
 ## 机器上安装的库：`Dep::system`
 

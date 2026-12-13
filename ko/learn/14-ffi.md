@@ -670,6 +670,19 @@ println(f"zlib {try! v.to_str()}");
 
 C API가 크면 `nabi bindgen libfoo.h > libfoo_sys.nabi`가 헤더에서 선언을 써 줍니다. C 컴파일러는 필요 없습니다. 출력은 한 타깃(`--target`, 기본은 호스트)의 것이고, 각 C 타입은 그 타깃의 크기입니다. C의 정수 타입은 C 이름으로 쓰므로(`int`는 `c_int`, `long`은 `c_long`) 크기가 다른 타깃에서도 선언이 맞고, `void *`는 `CPtr<c_void>`로 씁니다.
 
+타깃이 여럿이면 나열합니다. `nabi bindgen libfoo.h --target aarch64-apple-darwin,x86_64-unknown-linux-gnu,x86_64-pc-windows-msvc -o src/sys.nabi`는 타깃마다 바인딩을 만들어 한 파일로 쓰고, 모든 타깃이 같은 부분은 한 번만, 나머지는 `#[cfg(..)]`를 붙여 씁니다.
+
+```text
+#[cfg(not(target_os = "windows"))]
+#[repr(u32)]
+pub enum foo_mode { .. }
+#[cfg(target_os = "windows")]
+#[repr(i32)]
+pub enum foo_mode { .. }
+```
+
+어떤 타깃의 헤더는 다른 기계에 있을 수 있습니다(Apple SDK, MSVC). 그 타깃은 그 기계에서 따로 만든 뒤 `nabi bindgen --merge darwin.nabi linux.nabi windows.nabi -o src/sys.nabi`로 같은 방식으로 합칩니다.
+
 
 ## 기계에 설치된 라이브러리: `Dep::system`
 
