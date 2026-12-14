@@ -4,7 +4,7 @@ GitHub Actions 工作流程可以在儲存庫中不存放任何權杖的情況�
 
 每個套件只需設定一次：
 
-1. 在你的[帳戶頁面](https://packages.nabi-lang.org/me)的 **Trusted publishers** 下，加入套件、它的 GitHub 儲存庫（`owner/repo`）、工作流程的檔名（`publish.yml`），如果工作在某個 GitHub 環境中執行，再加上環境的名稱。只有套件的擁有者可以加入；在發布尚未開放期間，只有登錄庫的維護者可以加入。沒有登記擁有者的套件（登錄庫維護者用 `nabi publish --index-dir` 直接寫入索引的套件），由維護者為它加入第一個受信任的發布者。
+1. 在你的[帳戶頁面](https://packages.nabi-lang.org/me)的 **Trusted publishers** 下，加入套件、它的 GitHub 儲存庫（`owner/repo`）、工作流程的檔名（`publish.yml`），如果工作在某個 GitHub 環境中執行，再加上環境的名稱。只有套件的擁有者可以加入；在發布尚未開放期間，只有登錄庫的維護者可以加入。沒有登記擁有者的套件（登錄庫維護者用 `nabi publish --index-dir` 直接寫入索引的套件），由維護者為它加入第一個受信任的發布者。原生套件寫作 `native/<名稱>`（`native/sdl3`），工作流程隨後執行 `nabi publish --native <檔案>`。
 2. 把下面的工作流程以 `.github/workflows/publish.yml` 加入儲存庫。它會在推送 `v*` 標籤時執行，檢查標籤與 `nabi.nabion` 中的 `version` 相符，把工作的 OIDC 權杖（audience 為 `packages.nabi-lang.org`）換成發布權杖，用它登入並發布。
 
 ```yaml
