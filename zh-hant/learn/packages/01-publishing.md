@@ -68,7 +68,7 @@ note: dry run; `nabi publish` sends it to the registry API of https://github.com
 
 ## API 文件
 
-登錄庫會從每個版本所在提交的原始碼產生它的 API 文件，只讀取原始碼，不建置也不執行；文件網站負責呈現，就像 docs.rs 之於 crates.io：`docs.nabi-lang.org/packages/textwrap/0.1.0`，最新版本則是 `/packages/textwrap/latest`（實際的例子請見 [json 的文件](https://docs.nabi-lang.org/packages/json/latest)）。登錄庫上的套件頁面會在 Docs 分頁連結到那裡。頁面的編排與 `nabi doc` 相同：根模組在那個網址，其他每個公開模組各有自己的頁面（`/packages/textwrap/0.1.0/<module>`），錨點也相同（`#fn.wrap`）。讀者最先看到的是根模組的 `//!` 文字，所以套件的介紹與教學就寫在那裡；其中的程式碼區塊是 `nabi test` 會執行的文件測試，以 `# ` 開頭的行是頁面上省略的準備程式碼。模組的文件是它的檔案開頭的 `//!` 行；一般的 `//` 註解不會顯示。用 `pub use` 從私有模組重新匯出的項目，會顯示成宣告在重新匯出的位置。只有執行檔的套件沒有 API，因此也沒有文件。如果文件無法產生，版本照樣發布：`nabi publish` 會以警告印出原因，文件頁面也會顯示它。
+登錄庫會用編譯器（`nabi doc --sandbox`），從每個版本所在提交的原始碼與其索引行指定的相依套件產生 API 文件，並在不連網的沙箱中進行：套件中的程式碼一律不會執行，`include_str!` 也只能讀取套件內的檔案。文件網站負責呈現，就像 docs.rs 之於 crates.io：`docs.nabi-lang.org/packages/textwrap/0.1.0`，最新版本則是 `/packages/textwrap/latest`（實際的例子請見 [json 的文件](https://docs.nabi-lang.org/packages/json/latest)）。登錄庫上的套件頁面會在 Docs 分頁連結到那裡。頁面的編排與 `nabi doc` 相同：根模組在那個網址，其他每個公開模組各有自己的頁面（`/packages/textwrap/0.1.0/<module>`），錨點也相同（`#fn.wrap`）。讀者最先看到的是根模組的 `//!` 文字，所以套件的介紹與教學就寫在那裡；其中的程式碼區塊是 `nabi test` 會執行的文件測試，以 `# ` 開頭的行是頁面上省略的準備程式碼。模組的文件是它的檔案開頭的 `//!` 行；一般的 `//` 註解不會顯示。用 `pub use` 從私有模組重新匯出的項目，會顯示成宣告在重新匯出的位置。只有執行檔的套件沒有 API，因此也沒有文件。發布前執行 `nabi doc`，就能預覽登錄庫將產生的頁面。如果 `nabi doc` 無法產生文件（程式碼無法用登錄庫的工具鏈編譯，或無法取得某個相依套件），登錄庫會改為不編譯、直接讀取原始碼：此時簽章照原樣顯示，版本分頁會把這些文件標為*掃描*，並附上原因。如果文件完全無法產生，版本照樣發布：`nabi publish` 會以警告印出原因，文件頁面也會顯示它。
 
 ## `nabi yank`
 

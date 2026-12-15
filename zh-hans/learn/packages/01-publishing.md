@@ -68,7 +68,7 @@ note: dry run; `nabi publish` sends it to the registry API of https://github.com
 
 ## API 文档
 
-注册表根据每个版本所在提交的源代码生成它的 API 文档，只读取源代码，不构建也不运行；文档站点负责展示，就像 docs.rs 之于 crates.io：`docs.nabi-lang.org/packages/textwrap/0.1.0`，最新版本则是 `/packages/textwrap/latest`（真实的例子见 [json 的文档](https://docs.nabi-lang.org/packages/json/latest)）。注册表上包的页面在 Docs 标签页中链接到那里。页面的布局与 `nabi doc` 相同：根模块在那个地址，其他每个公开模块各有自己的页面（`/packages/textwrap/0.1.0/<module>`），锚点也相同（`#fn.wrap`）。读者最先看到的是根模块的 `//!` 文字，所以包的介绍和教程就写在那里；其中的代码块是 `nabi test` 运行的文档测试，以 `# ` 开头的行是页面上省略的准备代码。模块的文档是它的文件开头的 `//!` 行；普通的 `//` 注释不会显示。用 `pub use` 从私有模块重新导出的项，会显示为声明在重新导出的位置。只有可执行文件的包没有 API，因此也没有文档。如果文档无法生成，版本照样发布：`nabi publish` 以警告打印原因，文档页面也会显示它。
+注册表用编译器（`nabi doc --sandbox`）根据每个版本所在提交的源代码及其索引行指定的依赖生成 API 文档，在不联网的沙箱中进行：包中的代码一律不会运行，`include_str!` 也只能读取包内的文件。文档站点负责展示，就像 docs.rs 之于 crates.io：`docs.nabi-lang.org/packages/textwrap/0.1.0`，最新版本则是 `/packages/textwrap/latest`（真实的例子见 [json 的文档](https://docs.nabi-lang.org/packages/json/latest)）。注册表上包的页面在 Docs 标签页中链接到那里。页面的布局与 `nabi doc` 相同：根模块在那个地址，其他每个公开模块各有自己的页面（`/packages/textwrap/0.1.0/<module>`），锚点也相同（`#fn.wrap`）。读者最先看到的是根模块的 `//!` 文字，所以包的介绍和教程就写在那里；其中的代码块是 `nabi test` 运行的文档测试，以 `# ` 开头的行是页面上省略的准备代码。模块的文档是它的文件开头的 `//!` 行；普通的 `//` 注释不会显示。用 `pub use` 从私有模块重新导出的项，会显示为声明在重新导出的位置。只有可执行文件的包没有 API，因此也没有文档。发布前运行 `nabi doc`，就能预览注册表将生成的页面。如果 `nabi doc` 无法生成文档（代码无法用注册表的工具链编译，或无法获取某个依赖），注册表会改为不编译、直接读取源代码：此时签名按原样显示，版本标签页会把这些文档标为*扫描*，并附上原因。如果文档完全无法生成，版本照样发布：`nabi publish` 以警告打印原因，文档页面也会显示它。
 
 ## `nabi yank`
 
