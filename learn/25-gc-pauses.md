@@ -86,7 +86,7 @@ It is a goal, not a promise: while the live heap grows fast, a pause can be long
 
 ## Pacing a frame loop
 
-`gc::Frame` puts the last two sections together for a loop of frames. `Frame::new(ms)` sets the pause goal to `ms`. Call `begin` when a frame's work starts, and `end` with the milliseconds left before the next frame is due:
+`gc::Frame` puts the last two sections together for a loop of frames. `Frame::new(ms)` lowers the pause goal to `ms`, and never raises it: with several frames the smallest budget holds. Call `begin` when a frame's work starts, and `end` with the milliseconds left before the next frame is due:
 
 ```nabi
 use bare::gc;
@@ -117,13 +117,13 @@ Between `begin` and `end`, a minor collection that allocation would start waits 
 
 `end` returns a `FrameGc` that tells what the collector did during the frame:
 
-- `pauses`, `pause_ns` and `max_pause_ns`: the pauses from `begin` to the end of `end`, their total and the longest.
+- `pauses`, `pause_ns` and `max_pause_ns`: the pauses from `begin` to the end of `end`, their total and the longest (however many there were).
 - `allocated`: the bytes this thread allocated in the frame.
 - `young_used`: how full the young generation is, 0 to 1.
 - `collected`: `end` ran a minor collection in the idle time; `forced`: it ran though it did not fit, because the young generation was full.
 - `over_budget`: a pause took longer than the budget given to `new`.
 
-Log the frames with `over_budget` set to find the pauses that hurt. Frames open on several threads all hold the collection back, and a frame that is never ended holds it back until it is.
+Log the frames with `over_budget` set to find the pauses that hurt. Frames open on several threads all hold the collection back. An open frame holds it back until `end` closes it, or `cancel` when the frame's work is dropped (it closes the frame without collecting), or until the thread that began it ends.
 
 ## Frames that must not pause
 
