@@ -145,7 +145,7 @@ println(f"{n} lines drawn, {during} collections meanwhile");
 10000 lines drawn, 0 collections meanwhile
 ```
 
-Keep regions short, a draw call or an audio buffer: the heap grows by everything allocated inside (`GcStats::grown_bytes` counts it). A heap limit still holds inside a region.
+Keep regions short, a draw call or an audio buffer: the heap grows by everything allocated inside (`GcStats::grown_bytes` counts it). A heap limit still holds inside a region. `collect_young_within` and `Frame::end` do not collect while a region is open on any thread.
 
 ## Values for one frame
 

@@ -145,7 +145,7 @@ println(f"{n} lines drawn, {during} collections meanwhile");
 10000 lines drawn, 0 collections meanwhile
 ```
 
-구간은 그리기 한 번, 오디오 버퍼 하나처럼 짧게 둡니다. 안에서 할당한 만큼 힙이 자랍니다(`GcStats::grown_bytes`가 셉니다). 힙 상한은 구간 안에서도 지킵니다.
+구간은 그리기 한 번, 오디오 버퍼 하나처럼 짧게 둡니다. 안에서 할당한 만큼 힙이 자랍니다(`GcStats::grown_bytes`가 셉니다). 힙 상한은 구간 안에서도 지킵니다. 어느 스레드에서든 구간이 열려 있으면 `collect_young_within`과 `Frame::end`는 수집하지 않습니다.
 
 ## 한 프레임의 값
 

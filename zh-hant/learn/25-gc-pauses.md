@@ -145,7 +145,7 @@ println(f"{n} lines drawn, {during} collections meanwhile");
 10000 lines drawn, 0 collections meanwhile
 ```
 
-請讓區段保持簡短，例如一次繪製呼叫或一個音訊緩衝區：堆積會因區段內配置的所有東西而成長（`GcStats::grown_bytes` 會計算這個量）。在區段內，堆積上限仍然有效。
+請讓區段保持簡短，例如一次繪製呼叫或一個音訊緩衝區：堆積會因區段內配置的所有東西而成長（`GcStats::grown_bytes` 會計算這個量）。在區段內，堆積上限仍然有效。任何執行緒上有區段開啟時，`collect_young_within` 與 `Frame::end` 都不會回收。
 
 ## 單一影格的值
 

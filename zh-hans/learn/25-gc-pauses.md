@@ -145,7 +145,7 @@ println(f"{n} lines drawn, {during} collections meanwhile");
 10000 lines drawn, 0 collections meanwhile
 ```
 
-让区域保持简短，例如一次绘制调用或一个音频缓冲区：堆会按区域内分配的全部内容增长（由 `GcStats::grown_bytes` 统计）。在区域内，堆上限依然有效。
+让区域保持简短，例如一次绘制调用或一个音频缓冲区：堆会按区域内分配的全部内容增长（由 `GcStats::grown_bytes` 统计）。在区域内，堆上限依然有效。任何线程上有区域打开时，`collect_young_within` 和 `Frame::end` 都不会回收。
 
 ## 一帧内的值
 
