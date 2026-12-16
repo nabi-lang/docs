@@ -86,7 +86,7 @@ gc::set_pause_goal(0.0);
 
 ## 프레임 루프에 맞추기
 
-`gc::Frame`은 앞의 두 절을 프레임 루프 하나로 묶습니다. `Frame::new(ms)`는 일시 정지 목표를 `ms`로 정합니다. 프레임의 일이 시작될 때 `begin`을, 끝나면 다음 프레임까지 남은 밀리초를 넘겨 `end`를 부릅니다.
+`gc::Frame`은 앞의 두 절을 프레임 루프 하나로 묶습니다. `Frame::new(ms)`는 일시 정지 목표를 `ms`로 낮추며 높이지는 않습니다. 프레임이 여럿이면 가장 작은 예산이 목표가 됩니다. 프레임의 일이 시작될 때 `begin`을, 끝나면 다음 프레임까지 남은 밀리초를 넘겨 `end`를 부릅니다.
 
 ```nabi
 use bare::gc;
@@ -117,13 +117,13 @@ every pause reported: true
 
 `end`는 그 프레임 동안 컬렉터가 한 일을 `FrameGc`로 돌려줍니다.
 
-- `pauses`, `pause_ns`, `max_pause_ns`: `begin`부터 `end`가 끝날 때까지의 일시 정지 횟수, 그 합계, 가장 긴 것.
+- `pauses`, `pause_ns`, `max_pause_ns`: `begin`부터 `end`가 끝날 때까지의 일시 정지 횟수, 그 합계, 가장 긴 것(몇 번이었든).
 - `allocated`: 이 스레드가 프레임에서 할당한 바이트.
 - `young_used`: young 세대가 얼마나 찼는지, 0부터 1까지.
 - `collected`: `end`가 남은 시간에 minor 수집을 했음. `forced`: young 세대가 가득 차서, 시간 안에 들지 않는데도 했음.
 - `over_budget`: 어떤 일시 정지가 `new`에 준 예산보다 길었음.
 
-`over_budget`이 선 프레임을 기록해 두면 문제가 되는 일시 정지를 찾을 수 있습니다. 여러 스레드에서 열린 프레임은 모두 수집을 미루고, 끝내지 않은 프레임은 끝낼 때까지 미룹니다.
+`over_budget`이 선 프레임을 기록해 두면 문제가 되는 일시 정지를 찾을 수 있습니다. 여러 스레드에서 열린 프레임은 모두 수집을 미룹니다. 열린 프레임은 `end`가 닫을 때까지, 프레임의 일을 버릴 때 부르는 `cancel`(수집 없이 프레임을 닫음)이 닫을 때까지, 또는 그 프레임을 시작한 스레드가 끝날 때까지 미룹니다.
 
 ## 멈추면 안 되는 프레임
 
@@ -145,7 +145,7 @@ println(f"{n} lines drawn, {during} collections meanwhile");
 10000 lines drawn, 0 collections meanwhile
 ```
 
-구간은 그리기 한 번, 오디오 버퍼 하나처럼 짧게 둡니다. 안에서 할당한 만큼 힙이 자랍니다(`GcStats::grown_bytes`가 셉니다). 힙 상한은 구간 안에서도 지킵니다.
+구간은 그리기 한 번, 오디오 버퍼 하나처럼 짧게 둡니다. 안에서 할당한 만큼 힙이 자랍니다(`GcStats::grown_bytes`가 셉니다). 힙 상한은 구간 안에서도 지킵니다. 어느 스레드에서든 구간이 열려 있으면 `collect_young_within`과 `Frame::end`는 수집하지 않습니다.
 
 ## 한 프레임의 값
 

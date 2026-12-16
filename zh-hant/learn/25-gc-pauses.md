@@ -86,7 +86,7 @@ gc::set_pause_goal(0.0);
 
 ## 讓回收配合影格迴圈
 
-`gc::Frame` 把前兩節合在一起，用於影格迴圈。`Frame::new(ms)` 會把暫停目標設為 `ms`。在一個影格的工作開始時呼叫 `begin`，結束時呼叫 `end`，並傳入距離下一個影格還剩下的毫秒數：
+`gc::Frame` 把前兩節合在一起，用於影格迴圈。`Frame::new(ms)` 會把暫停目標降到 `ms`，但從不提高它：有多個影格時，最小的預算就是目標。在一個影格的工作開始時呼叫 `begin`，結束時呼叫 `end`，並傳入距離下一個影格還剩下的毫秒數：
 
 ```nabi
 use bare::gc;
@@ -117,13 +117,13 @@ every pause reported: true
 
 `end` 回傳一個 `FrameGc`，說明這個影格裡回收器做了什麼：
 
-- `pauses`、`pause_ns` 與 `max_pause_ns`：從 `begin` 到 `end` 結束之間的暫停次數、總時間與最長一次。
+- `pauses`、`pause_ns` 與 `max_pause_ns`：從 `begin` 到 `end` 結束之間的暫停次數、總時間與最長一次（無論有多少次）。
 - `allocated`：本執行緒在這個影格中配置的位元組數。
 - `young_used`：年輕代有多滿，從 0 到 1。
 - `collected`：`end` 在空閒時間執行了一次 minor 回收；`forced`：因為年輕代已滿，即使放不進剩下的時間也執行了。
 - `over_budget`：有一次暫停超過了傳給 `new` 的預算。
 
-把 `over_budget` 為真的影格記錄下來，就能找出造成問題的暫停。多個執行緒上開啟的影格都會延後回收，一個從未結束的影格會一直延後，直到它結束為止。
+把 `over_budget` 為真的影格記錄下來，就能找出造成問題的暫停。多個執行緒上開啟的影格都會延後回收。開啟的影格會一直延後回收，直到 `end` 關閉它，或在放棄該影格的工作時由 `cancel` 關閉它（不回收就關閉影格），或開始它的執行緒結束。
 
 ## 不能暫停的影格
 
@@ -145,7 +145,7 @@ println(f"{n} lines drawn, {during} collections meanwhile");
 10000 lines drawn, 0 collections meanwhile
 ```
 
-請讓區段保持簡短，例如一次繪製呼叫或一個音訊緩衝區：堆積會因區段內配置的所有東西而成長（`GcStats::grown_bytes` 會計算這個量）。在區段內，堆積上限仍然有效。
+請讓區段保持簡短，例如一次繪製呼叫或一個音訊緩衝區：堆積會因區段內配置的所有東西而成長（`GcStats::grown_bytes` 會計算這個量）。在區段內，堆積上限仍然有效。任何執行緒上有區段開啟時，`collect_young_within` 與 `Frame::end` 都不會回收。
 
 ## 單一影格的值
 

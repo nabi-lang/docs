@@ -86,7 +86,7 @@ gc::set_pause_goal(0.0);
 
 ## 让回收配合帧循环
 
-`gc::Frame` 把前两节合在一起，用于帧循环。`Frame::new(ms)` 把停顿目标设为 `ms`。在一帧的工作开始时调用 `begin`，结束时调用 `end`，并传入距离下一帧还剩的毫秒数：
+`gc::Frame` 把前两节合在一起，用于帧循环。`Frame::new(ms)` 把停顿目标降到 `ms`，但从不提高它：有多个帧时，最小的预算就是目标。在一帧的工作开始时调用 `begin`，结束时调用 `end`，并传入距离下一帧还剩的毫秒数：
 
 ```nabi
 use bare::gc;
@@ -117,13 +117,13 @@ every pause reported: true
 
 `end` 返回一个 `FrameGc`，说明这一帧里回收器做了什么：
 
-- `pauses`、`pause_ns` 和 `max_pause_ns`：从 `begin` 到 `end` 结束之间的停顿次数、总时长和最长一次。
+- `pauses`、`pause_ns` 和 `max_pause_ns`：从 `begin` 到 `end` 结束之间的停顿次数、总时长和最长一次（无论有多少次）。
 - `allocated`：本线程在这一帧中分配的字节数。
 - `young_used`：年轻代有多满，从 0 到 1。
 - `collected`：`end` 在空闲时间里运行了一次 minor 回收；`forced`：因为年轻代已满，即使放不进剩余时间也运行了。
 - `over_budget`：有一次停顿超过了传给 `new` 的预算。
 
-把 `over_budget` 为真的帧记下来，就能找到造成问题的停顿。多个线程上打开的帧都会推迟回收，一个从未结束的帧会一直推迟，直到它结束。
+把 `over_budget` 为真的帧记下来，就能找到造成问题的停顿。多个线程上打开的帧都会推迟回收。打开的帧会一直推迟回收，直到 `end` 关闭它，或在放弃这一帧的工作时由 `cancel` 关闭它（不回收就关闭帧），或开始它的线程结束。
 
 ## 不能停顿的帧
 
@@ -145,7 +145,7 @@ println(f"{n} lines drawn, {during} collections meanwhile");
 10000 lines drawn, 0 collections meanwhile
 ```
 
-让区域保持简短，例如一次绘制调用或一个音频缓冲区：堆会按区域内分配的全部内容增长（由 `GcStats::grown_bytes` 统计）。在区域内，堆上限依然有效。
+让区域保持简短，例如一次绘制调用或一个音频缓冲区：堆会按区域内分配的全部内容增长（由 `GcStats::grown_bytes` 统计）。在区域内，堆上限依然有效。任何线程上有区域打开时，`collect_young_within` 和 `Frame::end` 都不会回收。
 
 ## 一帧内的值
 
