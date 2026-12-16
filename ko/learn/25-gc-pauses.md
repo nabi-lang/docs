@@ -33,6 +33,28 @@ within budget: true
 
 `stats()`는 컬렉터의 lock을 잠깐 잡습니다. 자주 도는 루프가 아니라 프레임마다, 지표를 내보낼 때마다 한 번 읽습니다.
 
+`gc::counters()`는 더 쌉니다. atomic load 몇 번뿐이고 lock도 할당도 없으니 프레임마다 읽어도 됩니다. 일시 정지 횟수와 그 합계, 가장 긴 일시 정지, 할당한 바이트, young 세대가 얼마나 찼는지를 담습니다. `gc::last_pauses()`는 마지막 일시 정지 64개(`gc::PAUSES_KEPT`)를 오래된 것부터 늘어놓습니다. 하나하나에 종류, 시작 시각, 길이, safepoint까지 걸린 시간이 있습니다.
+
+```nabi
+use bare::gc;
+
+let before = gc::counters();
+for i in 0..100000 { let _s = f"temporary {i}"; }
+gc::collect_young();
+let now = gc::counters();
+println(f"paused: {now.pauses > before.pauses}, allocated: {now.allocated > before.allocated}");
+let pauses = gc::last_pauses();
+let last = pauses[pauses.len() - 1];
+println(f"last pause: {last.kind:?}, the newest: {last.number == now.pauses - 1}");
+```
+
+```output
+paused: true, allocated: true
+last pause: Minor, the newest: true
+```
+
+카운터는 하나씩 따로 읽으므로, 중간에 일시 정지가 끼면 서로 조금 어긋날 수 있습니다. `gc::thread_allocated()`는 이 스레드가 할당한 바이트를 정확히 줍니다. `gc::allocated()`는 모든 스레드의 것을 세며, 다른 스레드의 할당은 block 단위로 미리 잡힙니다.
+
 ## 프레임 사이에 수집하기
 
 `gc::collect_young()`은 지금 minor 수집을 합니다. 두 프레임 사이, 두 요청 사이가 싼 때입니다. 그때는 프레임의 쓰레기가 이미 죽어 있어 살아남는 것이 적습니다. `gc::collect_young_within(ms)`는 최근 minor 수집으로 보아 `ms` 밀리초, 곧 프레임에 남은 시간 안에 끝날 때만 수집하고, 했는지를 돌려줍니다. full 수집이 mark하는 동안에는 둘 다 아무것도 하지 않습니다. mark는 긴 일시 정지 없이 스스로 끝납니다.
@@ -61,6 +83,47 @@ gc::set_pause_goal(0.0);
 ```
 
 약속이 아니라 목표입니다. 살아 있는 힙이 빠르게 자라는 동안에는 일시 정지가 더 길 수 있습니다. `set_pause_goal(0.0)`은 기본 크기 정하기로 돌아갑니다.
+
+## 프레임 루프에 맞추기
+
+`gc::Frame`은 앞의 두 절을 프레임 루프 하나로 묶습니다. `Frame::new(ms)`는 일시 정지 목표를 `ms`로 정합니다. 프레임의 일이 시작될 때 `begin`을, 끝나면 다음 프레임까지 남은 밀리초를 넘겨 `end`를 부릅니다.
+
+```nabi
+use bare::gc;
+
+let frame = gc::Frame::new(2.0);
+let before = gc::counters().pauses;
+let idle = 0;
+let seen: u64 = 0;
+for _ in 0..120 {
+    frame.begin();
+    let lines: List<str> = [];
+    for i in 0..20000 { lines.push(f"line {i}"); }
+    let done = frame.end(10.0);
+    if done.collected { idle += 1; }
+    seen += done.pauses;
+}
+println(f"collected between frames: {idle > 0}");
+println(f"every pause reported: {seen == gc::counters().pauses - before}");
+gc::set_pause_goal(0.0);
+```
+
+```output
+collected between frames: true
+every pause reported: true
+```
+
+`begin`과 `end` 사이에서는 할당이 시작할 minor 수집이 young 세대의 절반만큼 더 할당될 때까지 기다리므로, 프레임의 일 중에 끼는 일이 드뭅니다. 대신 `end`가 남은 시간에 수집합니다. 다음 프레임이 수집을 시작할 참이고, 최근 minor 수집으로 보아 남은 시간 안에 끝날 때입니다. 메모리는 한없이 늘지 않습니다. 그 절반을 넘기면 수집은 그 자리에서 돌고, young 세대가 가득 차면 `end`는 시간 안에 들지 않아도 수집합니다.
+
+`end`는 그 프레임 동안 컬렉터가 한 일을 `FrameGc`로 돌려줍니다.
+
+- `pauses`, `pause_ns`, `max_pause_ns`: `begin`부터 `end`가 끝날 때까지의 일시 정지 횟수, 그 합계, 가장 긴 것.
+- `allocated`: 이 스레드가 프레임에서 할당한 바이트.
+- `young_used`: young 세대가 얼마나 찼는지, 0부터 1까지.
+- `collected`: `end`가 남은 시간에 minor 수집을 했음. `forced`: young 세대가 가득 차서, 시간 안에 들지 않는데도 했음.
+- `over_budget`: 어떤 일시 정지가 `new`에 준 예산보다 길었음.
+
+`over_budget`이 선 프레임을 기록해 두면 문제가 되는 일시 정지를 찾을 수 있습니다. 여러 스레드에서 열린 프레임은 모두 수집을 미루고, 끝내지 않은 프레임은 끝낼 때까지 미룹니다.
 
 ## 멈추면 안 되는 프레임
 
@@ -135,7 +198,7 @@ heap within the limit: true
 
 [게임 루프 예제](../examples/game-loop.html)가 이것들을 모읍니다. 일시 정지 목표, 프레임 arena의 particle, `no_collect` 안의 그리기, 프레임마다 남은 시간에 하는 minor 수집입니다.
 
-이 모든 규칙은 표준 라이브러리 명세([bare 1.6.10~1.6.15](../spec/refs-standard-libraries/100-bare/106-gc-pin.html))와 언어 레퍼런스([7.5](../spec/refs-lang/007-runtime/705-concurrent-collection.html))에 있습니다.
+이 모든 규칙은 표준 라이브러리 명세([bare 1.6.10~1.6.18](../spec/refs-standard-libraries/100-bare/106-gc-pin.html))와 언어 레퍼런스([7.5](../spec/refs-lang/007-runtime/705-concurrent-collection.html))에 있습니다.
 
 ## 더 읽을거리
 

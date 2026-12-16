@@ -33,6 +33,28 @@ within budget: true
 
 `stats()` 會短暫取得回收器的鎖：每個影格或每次匯出指標時讀一次即可，不要在熱迴圈中讀取。
 
+`gc::counters()` 更便宜：只有幾次原子讀取，不取鎖也不配置，每個影格都可以呼叫。它提供暫停次數、暫停的總時間與最長一次、已配置的位元組數，以及年輕代有多滿。`gc::last_pauses()` 由舊到新列出最近 64 次暫停（`gc::PAUSES_KEPT`），每一筆都有種類、開始時間、長度與抵達安全點的時間：
+
+```nabi
+use bare::gc;
+
+let before = gc::counters();
+for i in 0..100000 { let _s = f"temporary {i}"; }
+gc::collect_young();
+let now = gc::counters();
+println(f"paused: {now.pauses > before.pauses}, allocated: {now.allocated > before.allocated}");
+let pauses = gc::last_pauses();
+let last = pauses[pauses.len() - 1];
+println(f"last pause: {last.kind:?}, the newest: {last.number == now.pauses - 1}");
+```
+
+```output
+paused: true, allocated: true
+last pause: Minor, the newest: true
+```
+
+這些計數器是逐一讀取的，因此中途發生的暫停可能讓它們略有出入。`gc::thread_allocated()` 精確提供本執行緒配置的位元組數。`gc::allocated()` 計入所有執行緒，其他執行緒的配置會以區塊為單位提前計入。
+
 ## 在影格之間回收
 
 `gc::collect_young()` 會立即執行一次 minor 回收。兩個影格之間，或兩個請求之間，是代價最低的時機：那時該影格的垃圾都已經死亡，存活的很少。`gc::collect_young_within(ms)` 只在最近幾次 minor 回收顯示它能在 `ms` 毫秒（影格剩下的時間）內完成時才執行，並回傳是否有執行。在 full 回收正在標記期間，這兩者都不做任何事：標記會自行完成，不會造成長時間的暫停。
@@ -61,6 +83,47 @@ gc::set_pause_goal(0.0);
 ```
 
 這是目標，不是保證：當存活的堆積快速成長時，暫停可能會更長。`set_pause_goal(0.0)` 會回到預設的大小設定。
+
+## 讓回收配合影格迴圈
+
+`gc::Frame` 把前兩節合在一起，用於影格迴圈。`Frame::new(ms)` 會把暫停目標設為 `ms`。在一個影格的工作開始時呼叫 `begin`，結束時呼叫 `end`，並傳入距離下一個影格還剩下的毫秒數：
+
+```nabi
+use bare::gc;
+
+let frame = gc::Frame::new(2.0);
+let before = gc::counters().pauses;
+let idle = 0;
+let seen: u64 = 0;
+for _ in 0..120 {
+    frame.begin();
+    let lines: List<str> = [];
+    for i in 0..20000 { lines.push(f"line {i}"); }
+    let done = frame.end(10.0);
+    if done.collected { idle += 1; }
+    seen += done.pauses;
+}
+println(f"collected between frames: {idle > 0}");
+println(f"every pause reported: {seen == gc::counters().pauses - before}");
+gc::set_pause_goal(0.0);
+```
+
+```output
+collected between frames: true
+every pause reported: true
+```
+
+在 `begin` 與 `end` 之間，由配置啟動的 minor 回收會等到再配置半個年輕代，因此很少落在影格的工作中。`end` 改在空閒時間執行它：條件是下一個影格本來就會啟動它，而且最近幾次 minor 回收顯示它能在剩下的時間內完成。記憶體始終有上限：超過這一半之後，回收就在當下執行；年輕代滿了之後，即使放不進剩下的時間，`end` 也會回收。
+
+`end` 回傳一個 `FrameGc`，說明這個影格裡回收器做了什麼：
+
+- `pauses`、`pause_ns` 與 `max_pause_ns`：從 `begin` 到 `end` 結束之間的暫停次數、總時間與最長一次。
+- `allocated`：本執行緒在這個影格中配置的位元組數。
+- `young_used`：年輕代有多滿，從 0 到 1。
+- `collected`：`end` 在空閒時間執行了一次 minor 回收；`forced`：因為年輕代已滿，即使放不進剩下的時間也執行了。
+- `over_budget`：有一次暫停超過了傳給 `new` 的預算。
+
+把 `over_budget` 為真的影格記錄下來，就能找出造成問題的暫停。多個執行緒上開啟的影格都會延後回收，一個從未結束的影格會一直延後，直到它結束為止。
 
 ## 不能暫停的影格
 
@@ -135,7 +198,7 @@ heap within the limit: true
 
 [遊戲迴圈範例](../examples/game-loop.html)把這些組合在一起：暫停目標、放在影格 arena 中的粒子、在 `no_collect` 內進行的繪製，以及在每個影格剩餘時間內執行的 minor 回收。
 
-這一切背後的規則記載於標準函式庫規格（[bare 1.6.10 到 1.6.15](../spec/refs-standard-libraries/100-bare/106-gc-pin.html)）與語言參考（[7.5](../spec/refs-lang/007-runtime/705-concurrent-collection.html)）中。
+這一切背後的規則記載於標準函式庫規格（[bare 1.6.10 到 1.6.18](../spec/refs-standard-libraries/100-bare/106-gc-pin.html)）與語言參考（[7.5](../spec/refs-lang/007-runtime/705-concurrent-collection.html)）中。
 
 ## 延伸閱讀
 

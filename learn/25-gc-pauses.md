@@ -33,6 +33,28 @@ within budget: true
 
 `stats()` takes the collector's lock for a moment: read it once per frame or per metrics export, not in a hot loop.
 
+`gc::counters()` is cheaper: a few atomic loads, no lock and no allocation, so it can run every frame. It has the number of pauses, their total and longest, the bytes allocated, and how full the young generation is. `gc::last_pauses()` lists the last 64 pauses (`gc::PAUSES_KEPT`), oldest first, each with its kind, start, length and time to safepoint:
+
+```nabi
+use bare::gc;
+
+let before = gc::counters();
+for i in 0..100000 { let _s = f"temporary {i}"; }
+gc::collect_young();
+let now = gc::counters();
+println(f"paused: {now.pauses > before.pauses}, allocated: {now.allocated > before.allocated}");
+let pauses = gc::last_pauses();
+let last = pauses[pauses.len() - 1];
+println(f"last pause: {last.kind:?}, the newest: {last.number == now.pauses - 1}");
+```
+
+```output
+paused: true, allocated: true
+last pause: Minor, the newest: true
+```
+
+The counters are read one at a time, so a pause in the middle can make them disagree a little. `gc::thread_allocated()` gives the bytes this thread allocated, exactly. `gc::allocated()` counts every thread; what other threads allocate shows up early, a block at a time.
+
 ## Collecting between frames
 
 `gc::collect_young()` runs a minor collection now. Between two frames, or two requests, is the cheap moment: the frame's garbage is dead by then, so little survives. `gc::collect_young_within(ms)` does it only when the last minor collections say it fits in `ms` milliseconds, the time left of the frame, and says whether it ran. While a full collection is marking, both do nothing: the mark finishes on its own without a long pause.
@@ -61,6 +83,47 @@ gc::set_pause_goal(0.0);
 ```
 
 It is a goal, not a promise: while the live heap grows fast, a pause can be longer. `set_pause_goal(0.0)` goes back to the default sizing.
+
+## Pacing a frame loop
+
+`gc::Frame` puts the last two sections together for a loop of frames. `Frame::new(ms)` sets the pause goal to `ms`. Call `begin` when a frame's work starts, and `end` with the milliseconds left before the next frame is due:
+
+```nabi
+use bare::gc;
+
+let frame = gc::Frame::new(2.0);
+let before = gc::counters().pauses;
+let idle = 0;
+let seen: u64 = 0;
+for _ in 0..120 {
+    frame.begin();
+    let lines: List<str> = [];
+    for i in 0..20000 { lines.push(f"line {i}"); }
+    let done = frame.end(10.0);
+    if done.collected { idle += 1; }
+    seen += done.pauses;
+}
+println(f"collected between frames: {idle > 0}");
+println(f"every pause reported: {seen == gc::counters().pauses - before}");
+gc::set_pause_goal(0.0);
+```
+
+```output
+collected between frames: true
+every pause reported: true
+```
+
+Between `begin` and `end`, a minor collection that allocation would start waits until half the young generation more has been allocated, so it rarely lands in the frame's work. `end` runs it in the idle time instead, when the next frame would start one and the last minor collections say it fits. Memory stays bounded: past that half the collection runs where it falls, and once the young generation is full `end` collects even if it does not fit.
+
+`end` returns a `FrameGc` that tells what the collector did during the frame:
+
+- `pauses`, `pause_ns` and `max_pause_ns`: the pauses from `begin` to the end of `end`, their total and the longest.
+- `allocated`: the bytes this thread allocated in the frame.
+- `young_used`: how full the young generation is, 0 to 1.
+- `collected`: `end` ran a minor collection in the idle time; `forced`: it ran though it did not fit, because the young generation was full.
+- `over_budget`: a pause took longer than the budget given to `new`.
+
+Log the frames with `over_budget` set to find the pauses that hurt. Frames open on several threads all hold the collection back, and a frame that is never ended holds it back until it is.
 
 ## Frames that must not pause
 
@@ -135,7 +198,7 @@ heap within the limit: true
 
 The [game loop example](../examples/game-loop.html) puts these together: a pause goal, particles in a frame arena, drawing inside `no_collect`, and a minor collection in the time left of each frame.
 
-The rules behind all of this are in the standard library specification ([bare 1.6.10 to 1.6.15](../spec/refs-standard-libraries/100-bare/106-gc-pin.html)) and the language reference ([7.5](../spec/refs-lang/007-runtime/705-concurrent-collection.html)).
+The rules behind all of this are in the standard library specification ([bare 1.6.10 to 1.6.18](../spec/refs-standard-libraries/100-bare/106-gc-pin.html)) and the language reference ([7.5](../spec/refs-lang/007-runtime/705-concurrent-collection.html)).
 
 ## Further reading
 

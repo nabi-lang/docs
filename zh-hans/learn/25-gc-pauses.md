@@ -33,6 +33,28 @@ within budget: true
 
 `stats()` 会短暂地获取回收器的锁：每帧或每次导出指标时读一次即可，不要在热循环中调用。
 
+`gc::counters()` 更便宜：只有几次原子读取，不加锁也不分配，每帧都可以调用。它给出停顿次数、停顿的总时长和最长一次、已分配的字节数，以及年轻代有多满。`gc::last_pauses()` 按从旧到新的顺序列出最近 64 次停顿（`gc::PAUSES_KEPT`），每一项都带有种类、开始时间、时长和到达安全点的时间：
+
+```nabi
+use bare::gc;
+
+let before = gc::counters();
+for i in 0..100000 { let _s = f"temporary {i}"; }
+gc::collect_young();
+let now = gc::counters();
+println(f"paused: {now.pauses > before.pauses}, allocated: {now.allocated > before.allocated}");
+let pauses = gc::last_pauses();
+let last = pauses[pauses.len() - 1];
+println(f"last pause: {last.kind:?}, the newest: {last.number == now.pauses - 1}");
+```
+
+```output
+paused: true, allocated: true
+last pause: Minor, the newest: true
+```
+
+这些计数器是逐个读取的，所以中间发生的停顿可能让它们稍有出入。`gc::thread_allocated()` 精确给出本线程分配的字节数。`gc::allocated()` 统计所有线程，其他线程的分配会以块为单位提前计入。
+
 ## 在帧之间回收
 
 `gc::collect_young()` 立即运行一次 minor 回收。两帧之间或两个请求之间是开销最低的时机：此时这一帧的垃圾已经死亡，存活下来的很少。`gc::collect_young_within(ms)` 只在最近几次 minor 回收表明它能在 `ms` 毫秒（这一帧剩余的时间）内完成时才运行，并返回是否运行了。full 回收正在标记时，两者都不做任何事：标记会自行完成，不会造成长停顿。
@@ -61,6 +83,47 @@ gc::set_pause_goal(0.0);
 ```
 
 这是目标，不是保证：存活堆快速增长时，停顿可能更长。`set_pause_goal(0.0)` 恢复默认的大小设定。
+
+## 让回收配合帧循环
+
+`gc::Frame` 把前两节合在一起，用于帧循环。`Frame::new(ms)` 把停顿目标设为 `ms`。在一帧的工作开始时调用 `begin`，结束时调用 `end`，并传入距离下一帧还剩的毫秒数：
+
+```nabi
+use bare::gc;
+
+let frame = gc::Frame::new(2.0);
+let before = gc::counters().pauses;
+let idle = 0;
+let seen: u64 = 0;
+for _ in 0..120 {
+    frame.begin();
+    let lines: List<str> = [];
+    for i in 0..20000 { lines.push(f"line {i}"); }
+    let done = frame.end(10.0);
+    if done.collected { idle += 1; }
+    seen += done.pauses;
+}
+println(f"collected between frames: {idle > 0}");
+println(f"every pause reported: {seen == gc::counters().pauses - before}");
+gc::set_pause_goal(0.0);
+```
+
+```output
+collected between frames: true
+every pause reported: true
+```
+
+在 `begin` 和 `end` 之间，由分配触发的 minor 回收会一直等到再分配半个年轻代，所以它很少落在帧的工作中。`end` 改在空闲时间里运行它：条件是下一帧本来就会触发它，并且最近几次 minor 回收表明它能在剩余时间内完成。内存始终有界：超过这一半后，回收就在当下运行；年轻代满了之后，即使放不进剩余时间，`end` 也会回收。
+
+`end` 返回一个 `FrameGc`，说明这一帧里回收器做了什么：
+
+- `pauses`、`pause_ns` 和 `max_pause_ns`：从 `begin` 到 `end` 结束之间的停顿次数、总时长和最长一次。
+- `allocated`：本线程在这一帧中分配的字节数。
+- `young_used`：年轻代有多满，从 0 到 1。
+- `collected`：`end` 在空闲时间里运行了一次 minor 回收；`forced`：因为年轻代已满，即使放不进剩余时间也运行了。
+- `over_budget`：有一次停顿超过了传给 `new` 的预算。
+
+把 `over_budget` 为真的帧记下来，就能找到造成问题的停顿。多个线程上打开的帧都会推迟回收，一个从未结束的帧会一直推迟，直到它结束。
 
 ## 不能停顿的帧
 
@@ -135,7 +198,7 @@ heap within the limit: true
 
 [游戏循环示例](../examples/game-loop.html)把这些组合在一起：停顿目标、放在帧 arena 中的粒子、在 `no_collect` 内绘制，以及在每帧剩余时间内进行的 minor 回收。
 
-这一切背后的规则见标准库规范（[bare 1.6.10 至 1.6.15](../spec/refs-standard-libraries/100-bare/106-gc-pin.html)）和语言参考（[7.5](../spec/refs-lang/007-runtime/705-concurrent-collection.html)）。
+这一切背后的规则见标准库规范（[bare 1.6.10 至 1.6.18](../spec/refs-standard-libraries/100-bare/106-gc-pin.html)）和语言参考（[7.5](../spec/refs-lang/007-runtime/705-concurrent-collection.html)）。
 
 ## 延伸阅读
 
