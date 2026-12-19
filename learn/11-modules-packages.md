@@ -314,7 +314,7 @@ A bare requirement always means the default registry's index. To fetch that inde
 Sources { replace: { "https://github.com/nabi-lang/packages-index": "https://dist.nabi-lang.org/packages-index" } }
 ```
 
-The registry keeps an archive of every published version, and `nabi` downloads that (`Downloading json 0.2.0`) and checks its SHA-256 against the index, so a package keeps working even if its git repository goes away. Only when the registry has no archive does `nabi` fetch the package's git repository.
+The registry keeps an archive of every published version, and `nabi` downloads that (`Downloading json 0.2.0`) and checks its SHA-256 against the index, so a package keeps working even if its git repository goes away. On a terminal, the download shows the same progress bar as a toolchain download ([chapter 1](01-getting-started.html)). Only when the registry has no archive does `nabi` fetch the package's git repository.
 
 The packages the Nabi project publishes (`json`, `toml`, `http`, `markdown`, ...) are **official**, and you can skip `nabi add` for them: use one, and the next `nabi run` (or build, check, test, REPL cell) adds it for you and says so.
 

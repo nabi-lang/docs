@@ -314,7 +314,7 @@ Package { name: "app", version: "0.1.0", deps: {
 Sources { replace: { "https://github.com/nabi-lang/packages-index": "https://dist.nabi-lang.org/packages-index" } }
 ```
 
-登錄庫會保存每個已發布版本的封存檔，`nabi` 會下載它（`Downloading json 0.2.0`），並以索引核對它的 SHA-256，所以即使套件的 git 儲存庫消失了，套件仍然能用。只有在登錄庫沒有封存檔時，`nabi` 才會去取得套件的 git 儲存庫。
+登錄庫會保存每個已發布版本的封存檔，`nabi` 會下載它（`Downloading json 0.2.0`），並以索引核對它的 SHA-256，所以即使套件的 git 儲存庫消失了，套件仍然能用。在終端機中，會顯示和下載工具鏈時相同的進度列（[第 1 章](01-getting-started.html)）。只有在登錄庫沒有封存檔時，`nabi` 才會去取得套件的 git 儲存庫。
 
 Nabi 專案發布的套件（`json`、`toml`、`http`、`markdown` 等）是**官方套件**，使用它們可以省略 `nabi add`：只要使用其中一個，下一次 `nabi run`（或 build、check、test、REPL 儲存格）就會替你新增它，並告訴你這件事。
 

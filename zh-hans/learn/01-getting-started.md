@@ -62,6 +62,8 @@ Next steps:
   nabi new hello && cd hello && nabi run
 ```
 
+在终端中，下载压缩包时会显示进度条（`install.sh` 用 curl 或 wget 的进度条，`install.ps1` 用自己的）。传入 `-q`（`-Quiet`）或输出不是终端时不显示进度条。
+
 再次运行脚本不会做任何改动。如果不想让脚本修改 shell 文件，传入 `--no-modify-path`（`install.ps1` 用 `-NoModifyPath`）或设置 `NABI_NO_MODIFY_PATH=1`；脚本会打印需要你自己加入 `PATH` 的那一行。工具链自带官方包（`json`、`http`、`regex`、`table` 等），所以使用它们的代码不联网也能构建；不需要它们时，传入 `--no-packages`（`-NoPackages`，或 `NABI_NO_PACKAGES=1`）。`nabi` 的 shell 补全也会一并安装（bash、zsh、fish、PowerShell）。想装到别处时，`nabi completions <shell>` 会打印补全脚本。
 
 在新的 shell 中查看版本。
@@ -103,7 +105,7 @@ nabi toolchain update                   # download the newest release and make i
 nabi toolchain update 0.1.1             # exactly 0.1.1 instead
 ```
 
-`nabi toolchain update` 接受确切版本，而不是系列。`nabi toolchain install` 下载一个工具链但不改变默认值（`--from <archive>` 安装你已有的文件）。下载内容会用公布的 SHA-256 校验，任何一步失败，原来的默认工具链都保持不变。旧工具链会保留。更新跨入新系列时会附上一条提示：只有最新系列会获得修复，所以请把项目迁移过去。项目迁移之前，可以固定旧系列，例如 `toolchain: "0.1"` 固定到 0.1，或者运行 `nabi +0.1 ..`。不要把它和 `nabi update` 混淆，后者更新包的 `nabi.lock` 中固定的版本（[第 11 章](11-modules-packages.html)）。
+`nabi toolchain update` 接受确切版本，而不是系列。`nabi toolchain install` 下载一个工具链但不改变默认值（`--from <archive>` 安装你已有的文件）。下载内容会用公布的 SHA-256 校验，任何一步失败，原来的默认工具链都保持不变。在终端中，下载时会显示进度条，列出已下载的大小、总大小和速度；下载结束后只留下平常的 `Downloading` 一行。输出不是终端或设置了 `TERM=dumb` 时，只打印这一行而没有进度条；加上 `-q` 时连这一行也不打印。旧工具链会保留。更新跨入新系列时会附上一条提示：只有最新系列会获得修复，所以请把项目迁移过去。项目迁移之前，可以固定旧系列，例如 `toolchain: "0.1"` 固定到 0.1，或者运行 `nabi +0.1 ..`。不要把它和 `nabi update` 混淆，后者更新包的 `nabi.lock` 中固定的版本（[第 11 章](11-modules-packages.html)）。
 
 同一系列中较新的工具链能构建较旧工具链能构建的代码。1.0 之前，系列是 `0.y`：0.1.7 能构建 0.1.3 构建过的代码，0.2.0 则不一定。从 1.0 起系列是 `x`：1.9.0 能构建 1.4.2 构建过的代码，2.0.0 则不一定。包的 `nabi_version` 遵循这条规则：`"0.1.3"` 表示 nabi 0.1.3 或更高的 0.1.x。
 

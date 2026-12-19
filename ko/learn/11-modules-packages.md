@@ -314,7 +314,7 @@ Package { name: "app", version: "0.1.0", deps: {
 Sources { replace: { "https://github.com/nabi-lang/packages-index": "https://dist.nabi-lang.org/packages-index" } }
 ```
 
-레지스트리는 게시된 버전마다 아카이브를 보관합니다. `nabi`는 그 아카이브를 받고(`Downloading json 0.2.0`) SHA-256을 index와 대조하므로, 패키지의 git 저장소가 사라져도 패키지는 계속 쓸 수 있습니다. 레지스트리에 아카이브가 없을 때만 `nabi`가 패키지의 git 저장소를 가져옵니다.
+레지스트리는 게시된 버전마다 아카이브를 보관합니다. `nabi`는 그 아카이브를 받고(`Downloading json 0.2.0`) SHA-256을 index와 대조하므로, 패키지의 git 저장소가 사라져도 패키지는 계속 쓸 수 있습니다. 터미널에서는 toolchain을 내려받을 때와 같은 진행 막대가 보입니다([1장](01-getting-started.html)). 레지스트리에 아카이브가 없을 때만 `nabi`가 패키지의 git 저장소를 가져옵니다.
 
 Nabi 프로젝트가 게시하는 패키지(`json`, `toml`, `http`, `markdown`, ...)는 **공식** 패키지이고, 이런 패키지는 `nabi add`를 건너뛰어도 됩니다. 코드에서 쓰기만 하면 다음 `nabi run`(또는 build, check, test, REPL 셀)이 대신 추가하고 그렇다고 알려 줍니다.
 

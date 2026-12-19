@@ -62,6 +62,8 @@ Next steps:
   nabi new hello && cd hello && nabi run
 ```
 
+터미널에서는 아카이브를 내려받는 동안 진행 막대가 보입니다(`install.sh`는 curl이나 wget의 막대, `install.ps1`은 자체 막대). `-q`(`-Quiet`)를 넘기거나 출력이 터미널이 아니면 막대는 나오지 않습니다.
+
 스크립트를 다시 실행해도 바뀌는 것은 없습니다. 셸 파일을 그대로 두려면 `--no-modify-path`(`install.ps1`은 `-NoModifyPath`)를 넘기거나 `NABI_NO_MODIFY_PATH=1`을 설정합니다. 그러면 스크립트는 `PATH`에 직접 추가할 줄을 출력합니다. toolchain에는 공식 패키지(`json`, `http`, `regex`, `table` 등)가 함께 들어 있으므로, 그것을 쓰는 코드는 네트워크 없이 빌드됩니다. 빼려면 `--no-packages`(`-NoPackages`, 또는 `NABI_NO_PACKAGES=1`)를 넘깁니다. `nabi`의 셸 자동 완성도 함께 설치됩니다(bash, zsh, fish, PowerShell). 다른 곳에 설치하려면 `nabi completions <shell>`로 자동 완성 스크립트를 출력합니다.
 
 새 셸에서 버전을 확인합니다.
@@ -103,7 +105,7 @@ nabi toolchain update                   # download the newest release and make i
 nabi toolchain update 0.1.1             # exactly 0.1.1 instead
 ```
 
-`nabi toolchain update`에는 시리즈가 아니라 정확한 버전을 적습니다. `nabi toolchain install`은 기본값을 바꾸지 않고 내려받기만 합니다(이미 가진 아카이브는 `--from <archive>`로 설치합니다). 내려받은 파일은 공개된 SHA-256으로 검증합니다. 어느 단계에서든 실패하면 이전 기본값이 그대로 남습니다. 이전 toolchain은 지우지 않습니다. 업데이트가 시리즈를 넘으면 안내가 붙습니다. 수정은 최신 시리즈에만 나오니 프로젝트를 그 시리즈로 옮기세요. 옮기기 전까지는 `toolchain: "0.1"`이 0.1을 고정하듯 이전 시리즈로 고정하거나 `nabi +0.1 ..`로 실행할 수 있습니다. 패키지의 `nabi.lock`에 고정된 버전을 올리는 `nabi update`와 헷갈리지 마세요([11장](11-modules-packages.html)).
+`nabi toolchain update`에는 시리즈가 아니라 정확한 버전을 적습니다. `nabi toolchain install`은 기본값을 바꾸지 않고 내려받기만 합니다(이미 가진 아카이브는 `--from <archive>`로 설치합니다). 내려받은 파일은 공개된 SHA-256으로 검증합니다. 어느 단계에서든 실패하면 이전 기본값이 그대로 남습니다. 터미널에서는 내려받는 동안 진행 막대가 받은 크기, 전체 크기, 속도를 보여 주고, 끝나면 평소의 `Downloading` 줄만 남습니다. 터미널이 아니거나 `TERM=dumb`이면 막대 없이 그 줄만 나오고, `-q`를 주면 그 줄도 나오지 않습니다. 이전 toolchain은 지우지 않습니다. 업데이트가 시리즈를 넘으면 안내가 붙습니다. 수정은 최신 시리즈에만 나오니 프로젝트를 그 시리즈로 옮기세요. 옮기기 전까지는 `toolchain: "0.1"`이 0.1을 고정하듯 이전 시리즈로 고정하거나 `nabi +0.1 ..`로 실행할 수 있습니다. 패키지의 `nabi.lock`에 고정된 버전을 올리는 `nabi update`와 헷갈리지 마세요([11장](11-modules-packages.html)).
 
 같은 시리즈의 더 새 toolchain은 이전 toolchain이 빌드한 것을 빌드합니다. 1.0 아래에서 시리즈는 `0.y`입니다. 0.1.7은 0.1.3이 빌드한 것을 빌드하지만 0.2.0은 그렇지 않을 수 있습니다. 1.0부터는 `x`입니다. 1.9.0은 1.4.2가 빌드한 것을 빌드하지만 2.0.0은 그렇지 않을 수 있습니다. 패키지의 `nabi_version`도 이 규칙을 따릅니다. `"0.1.3"`은 nabi 0.1.3이나 그 뒤의 0.1.x를 뜻합니다.
 
