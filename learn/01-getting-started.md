@@ -62,6 +62,8 @@ Next steps:
   nabi new hello && cd hello && nabi run
 ```
 
+On a terminal, the archive download shows a progress bar (curl's or wget's for `install.sh`, its own for `install.ps1`). `-q` (`-Quiet`) leaves it out, as does output that is not a terminal.
+
 Running the script again changes nothing. To keep your shell files as they are, pass `--no-modify-path` (`-NoModifyPath` for `install.ps1`) or set `NABI_NO_MODIFY_PATH=1`; the script then prints the line to add to `PATH` yourself. The toolchain comes with the official packages (`json`, `http`, `regex`, `table` and the rest), so code that uses them builds without a network; to leave them out, pass `--no-packages` (`-NoPackages`, or `NABI_NO_PACKAGES=1`). Shell completion for `nabi` is installed too (bash, zsh, fish, PowerShell). `nabi completions <shell>` prints the script if you want to install it elsewhere.
 
 Check the version in a new shell.
@@ -103,7 +105,7 @@ nabi toolchain update                   # download the newest release and make i
 nabi toolchain update 0.1.1             # exactly 0.1.1 instead
 ```
 
-`nabi toolchain update` takes an exact version, not a series. `nabi toolchain install` downloads one without changing the default (`--from <archive>` installs a file you already have). The download is checked against its published SHA-256, and if anything fails the previous default stays in place. Older toolchains are kept. When an update moves to a new series, it adds a note: only the newest series gets fixes, so move your projects to it. Until a project moves, it can pin the old series, as `toolchain: "0.1"` pins 0.1, or run `nabi +0.1 ..`. Do not confuse it with `nabi update`, which moves the versions pinned in a package's `nabi.lock` ([chapter 11](11-modules-packages.html)).
+`nabi toolchain update` takes an exact version, not a series. `nabi toolchain install` downloads one without changing the default (`--from <archive>` installs a file you already have). The download is checked against its published SHA-256, and if anything fails the previous default stays in place. On a terminal, the download shows a progress bar with the size so far, the total and the rate; when it ends, only the usual `Downloading` line stays. Off a terminal or with `TERM=dumb` there is just that line, and `-q` leaves out the line too. Older toolchains are kept. When an update moves to a new series, it adds a note: only the newest series gets fixes, so move your projects to it. Until a project moves, it can pin the old series, as `toolchain: "0.1"` pins 0.1, or run `nabi +0.1 ..`. Do not confuse it with `nabi update`, which moves the versions pinned in a package's `nabi.lock` ([chapter 11](11-modules-packages.html)).
 
 A newer toolchain of the same series builds what an older one did. Below 1.0 the series is `0.y`: 0.1.7 builds what 0.1.3 built, while 0.2.0 may not. From 1.0 it is `x`: 1.9.0 builds what 1.4.2 built, while 2.0.0 may not. A package's `nabi_version` follows this rule: `"0.1.3"` means nabi 0.1.3 or a later 0.1.x.
 

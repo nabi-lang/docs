@@ -314,7 +314,7 @@ Package { name: "app", version: "0.1.0", deps: {
 Sources { replace: { "https://github.com/nabi-lang/packages-index": "https://dist.nabi-lang.org/packages-index" } }
 ```
 
-注册表保存每个已发布版本的压缩包，`nabi` 下载它（`Downloading json 0.2.0`）并对照索引检查其 SHA-256，所以即使包的 git 仓库消失了，包也能继续使用。只有注册表没有压缩包时，`nabi` 才会获取包的 git 仓库。
+注册表保存每个已发布版本的压缩包，`nabi` 下载它（`Downloading json 0.2.0`）并对照索引检查其 SHA-256，所以即使包的 git 仓库消失了，包也能继续使用。在终端中，会显示和下载工具链时相同的进度条（[第 1 章](01-getting-started.html)）。只有注册表没有压缩包时，`nabi` 才会获取包的 git 仓库。
 
 Nabi 项目发布的包（`json`、`toml`、`http`、`markdown`……）是**官方包**，使用它们时可以省去 `nabi add`：直接使用，下一次 `nabi run`（或构建、检查、测试、REPL 单元）会替你添加，并给出提示。
 

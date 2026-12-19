@@ -62,6 +62,8 @@ Next steps:
   nabi new hello && cd hello && nabi run
 ```
 
+在終端機中，下載封存檔時會顯示進度列（`install.sh` 使用 curl 或 wget 的進度列，`install.ps1` 使用自己的）。傳入 `-q`（`-Quiet`）或輸出不是終端機時不會顯示進度列。
+
 再執行一次指令碼不會改變任何東西。若要讓 shell 檔案保持原樣，請傳入 `--no-modify-path`（`install.ps1` 用 `-NoModifyPath`）或設定 `NABI_NO_MODIFY_PATH=1`；這時指令碼會印出你需要自己加入 `PATH` 的那一行。工具鏈附帶官方套件（`json`、`http`、`regex`、`table` 等），所以使用它們的程式碼不需要網路就能建置；若不想安裝，請傳入 `--no-packages`（`-NoPackages`，或 `NABI_NO_PACKAGES=1`）。`nabi` 的 shell 自動補全也會一併安裝（bash、zsh、fish、PowerShell）。如果想安裝到其他地方，`nabi completions <shell>` 會印出該指令碼。
 
 在新的 shell 中確認版本。
@@ -103,7 +105,7 @@ nabi toolchain update                   # download the newest release and make i
 nabi toolchain update 0.1.1             # exactly 0.1.1 instead
 ```
 
-`nabi toolchain update` 接受確切版本，而不是系列。`nabi toolchain install` 只下載而不變更預設工具鏈（`--from <archive>` 會安裝你已經有的檔案）。下載的檔案會以公布的 SHA-256 驗證，任何步驟失敗時，原本的預設工具鏈都會保留。舊版工具鏈不會被刪除。更新跨到新的系列時，會附上一則提示：只有最新的系列會收到修正，所以請把專案移到新系列。在專案移過去之前，可以固定舊的系列，例如 `toolchain: "0.1"` 固定在 0.1，或執行 `nabi +0.1 ..`。請不要和 `nabi update` 混淆，後者是更新套件 `nabi.lock` 中固定的版本（[第 11 章](11-modules-packages.html)）。
+`nabi toolchain update` 接受確切版本，而不是系列。`nabi toolchain install` 只下載而不變更預設工具鏈（`--from <archive>` 會安裝你已經有的檔案）。下載的檔案會以公布的 SHA-256 驗證，任何步驟失敗時，原本的預設工具鏈都會保留。在終端機中，下載時會顯示進度列，列出已下載的大小、總大小和速度；下載結束後只留下平常的 `Downloading` 那一行。輸出不是終端機或設定了 `TERM=dumb` 時，只會印出這一行而沒有進度列；加上 `-q` 時連這一行也不會印出。舊版工具鏈不會被刪除。更新跨到新的系列時，會附上一則提示：只有最新的系列會收到修正，所以請把專案移到新系列。在專案移過去之前，可以固定舊的系列，例如 `toolchain: "0.1"` 固定在 0.1，或執行 `nabi +0.1 ..`。請不要和 `nabi update` 混淆，後者是更新套件 `nabi.lock` 中固定的版本（[第 11 章](11-modules-packages.html)）。
 
 同一系列中較新的工具鏈，能建置較舊工具鏈能建置的東西。1.0 之前，系列是 `0.y`：0.1.7 能建置 0.1.3 建置的東西，0.2.0 則不一定。從 1.0 起系列是 `x`：1.9.0 能建置 1.4.2 建置的東西，2.0.0 則不一定。套件的 `nabi_version` 也遵循這個規則：`"0.1.3"` 表示 nabi 0.1.3 或更新的 0.1.x。
 
