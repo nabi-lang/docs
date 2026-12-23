@@ -121,6 +121,16 @@ test fib_wrong_panics ... ok
 
 `nabi test --ignored` 只运行被忽略的测试，`--include-ignored` 把它们和其余测试一起运行。卡住的测试不会卡住整个运行：600 秒后它会被终止并报告为失败。用 `--timeout=SECS`（或 `NABI_TEST_TIMEOUT`）设置其他时限；`--timeout=0` 关闭时限。
 
+安装了 LLVM 代码生成器（`nabi component add codegen-llvm`）后，`nabi test --cross-check=llvm` 会把测试构建两次，一次用 nabic 自己的代码生成器，一次用 LLVM，然后从两次构建分别运行每个测试并比较两次运行。两次运行结束方式不同或输出不同的测试会报告为 `DIVERGED`，并给出第一处不同的行；即使两次运行都通过，它也会让整个运行失败：
+
+```text
+running 2 tests, each built by native and by llvm
+test fib_large ... ignored, takes a minute
+test fib_wrong_panics ... ok
+
+test result: ok. 1 passed; 0 failed; 1 ignored; 0 diverged; 0 filtered out; finished in 0.31s
+```
+
 ### 文档测试
 
 在库中，`nabi test` 还会运行文档中的代码示例：`///` 和 `//!` 注释以及 `README.md` 中的每个 ```` ```nabi ```` 块，都会构建成一个使用该库的小程序并运行。库的公开项可以直接按名字使用，就像写了 `use mathx::*;` 一样。示例无法再编译，或者其中的 `assert` 失败，都会让测试运行失败，所以文档始终保持正确。

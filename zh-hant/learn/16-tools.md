@@ -121,6 +121,16 @@ test fib_wrong_panics ... ok
 
 `nabi test --ignored` 只執行被忽略的測試，`--include-ignored` 則把它們和其他測試一起執行。卡住的測試不會讓整次執行卡住：600 秒後它會被終止並回報為失敗。用 `--timeout=SECS`（或 `NABI_TEST_TIMEOUT`）設定其他上限；`--timeout=0` 會關閉逾時。
 
+安裝了 LLVM 程式碼產生器（`nabi component add codegen-llvm`）後，`nabi test --cross-check=llvm` 會把測試建置兩次，一次用 nabic 自己的程式碼產生器，一次用 LLVM，再從兩次建置分別執行每個測試並比較兩次執行。兩次執行結束方式不同或輸出不同的測試會回報為 `DIVERGED`，並列出第一處不同的行；即使兩次執行都通過，它也會讓整次執行失敗：
+
+```text
+running 2 tests, each built by native and by llvm
+test fib_large ... ignored, takes a minute
+test fib_wrong_panics ... ok
+
+test result: ok. 1 passed; 0 failed; 1 ignored; 0 diverged; 0 filtered out; finished in 0.31s
+```
+
 ### 文件測試
 
 在函式庫中，`nabi test` 也會執行文件裡的程式碼範例：`///` 與 `//!` 註解以及 `README.md` 中的每個 ```` ```nabi ```` 區塊，都會建置成使用該函式庫的小程式並執行。函式庫的公開項目可以直接以名稱使用，就像寫了 `use mathx::*;` 一樣。範例不再能編譯，或其中的 `assert` 失敗時，整次測試就會失敗，因此文件始終保持正確。
