@@ -121,6 +121,16 @@ test fib_wrong_panics ... ok
 
 `nabi test --ignored`는 무시한 테스트만, `--include-ignored`는 나머지와 함께 그 테스트도 실행합니다. 멈춘 테스트가 전체 실행을 멈추지는 않습니다. 600초가 지나면 강제 종료되고 실패로 보고됩니다. 다른 제한은 `--timeout=SECS`(또는 `NABI_TEST_TIMEOUT`)로 정하고, `--timeout=0`이면 제한이 없습니다.
 
+LLVM 코드 생성기를 설치했다면(`nabi component add codegen-llvm`), `nabi test --cross-check=llvm`은 테스트를 nabic 자체 코드 생성기로 한 번, LLVM으로 한 번, 두 번 빌드하고, 각 테스트를 두 빌드에서 모두 실행해 두 실행을 비교합니다. 두 실행이 다르게 끝나거나 다른 출력을 낸 테스트는 처음 달라진 줄과 함께 `DIVERGED`로 보고되고, 두 실행이 모두 통과했더라도 전체 실행을 실패시킵니다.
+
+```text
+running 2 tests, each built by native and by llvm
+test fib_large ... ignored, takes a minute
+test fib_wrong_panics ... ok
+
+test result: ok. 1 passed; 0 failed; 1 ignored; 0 diverged; 0 filtered out; finished in 0.31s
+```
+
 ### 문서 테스트
 
 라이브러리에서는 `nabi test`가 문서 속 코드 예제도 실행합니다. `///`, `//!` 주석과 `README.md`의 ```` ```nabi ```` 블록마다, 라이브러리를 쓰는 작은 프로그램으로 빌드해 실행합니다. `use mathx::*;`를 쓴 것처럼 라이브러리의 공개 아이템을 이름만으로 쓸 수 있습니다. 더는 컴파일되지 않거나 `assert`가 실패하는 예제는 테스트 실행을 실패시키므로 문서가 늘 맞게 유지됩니다.

@@ -121,6 +121,16 @@ test fib_wrong_panics ... ok
 
 `nabi test --ignored` runs only the ignored tests, and `--include-ignored` runs them with the rest. A test that hangs does not hang the run: after 600 seconds it is killed and reported as failed. Set another limit with `--timeout=SECS` (or `NABI_TEST_TIMEOUT`); `--timeout=0` turns it off.
 
+With the LLVM code generator installed (`nabi component add codegen-llvm`), `nabi test --cross-check=llvm` builds the tests twice, once with nabic's own code generator and once with LLVM, runs each test from both builds and compares the two runs. A test whose runs end differently or print different output is reported as `DIVERGED`, with the first line that differs, and fails the run even if both runs passed:
+
+```text
+running 2 tests, each built by native and by llvm
+test fib_large ... ignored, takes a minute
+test fib_wrong_panics ... ok
+
+test result: ok. 1 passed; 0 failed; 1 ignored; 0 diverged; 0 filtered out; finished in 0.31s
+```
+
 ### Doc tests
 
 In a library, `nabi test` also runs the code examples in its docs: each ```` ```nabi ```` block in `///` and `//!` comments and in `README.md` is built as a small program that uses the library, and run. The library's public items are in scope by name, as after `use mathx::*;`. An example that no longer compiles, or whose `assert` fails, fails the test run, so the docs stay correct.
