@@ -131,6 +131,8 @@ test fib_wrong_panics ... ok
 test result: ok. 1 passed; 0 failed; 1 ignored; 0 diverged; 0 filtered out; finished in 0.31s
 ```
 
+`-C codegen-backend-mix=llvm`은 코드 생성기 자체를 시험하는 옵션입니다. 프로그램의 codegen unit 절반쯤을 LLVM이, 나머지를 nabic 자체 코드 생성기가 컴파일하므로, 한 프로그램 안에서 호출과 언와인딩, GC 루트가 두 코드 생성기 사이를 오갑니다. `nabi test -C codegen-backend-mix=llvm`은 이렇게 빌드한 테스트를 실행합니다.
+
 ### 문서 테스트
 
 라이브러리에서는 `nabi test`가 문서 속 코드 예제도 실행합니다. `///`, `//!` 주석과 `README.md`의 ```` ```nabi ```` 블록마다, 라이브러리를 쓰는 작은 프로그램으로 빌드해 실행합니다. `use mathx::*;`를 쓴 것처럼 라이브러리의 공개 아이템을 이름만으로 쓸 수 있습니다. 더는 컴파일되지 않거나 `assert`가 실패하는 예제는 테스트 실행을 실패시키므로 문서가 늘 맞게 유지됩니다.

@@ -131,6 +131,8 @@ test fib_wrong_panics ... ok
 test result: ok. 1 passed; 0 failed; 1 ignored; 0 diverged; 0 filtered out; finished in 0.31s
 ```
 
+`-C codegen-backend-mix=llvm` 是用来测试代码生成器本身的选项：程序中约一半的代码生成单元由 LLVM 编译，其余由 nabic 自己的代码生成器编译，因此在同一个程序里，调用、栈展开和 GC 根都会在两者之间穿行。`nabi test -C codegen-backend-mix=llvm` 从这样的构建运行测试。
+
 ### 文档测试
 
 在库中，`nabi test` 还会运行文档中的代码示例：`///` 和 `//!` 注释以及 `README.md` 中的每个 ```` ```nabi ```` 块，都会构建成一个使用该库的小程序并运行。库的公开项可以直接按名字使用，就像写了 `use mathx::*;` 一样。示例无法再编译，或者其中的 `assert` 失败，都会让测试运行失败，所以文档始终保持正确。

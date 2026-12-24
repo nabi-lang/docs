@@ -131,6 +131,8 @@ test fib_wrong_panics ... ok
 test result: ok. 1 passed; 0 failed; 1 ignored; 0 diverged; 0 filtered out; finished in 0.31s
 ```
 
+`-C codegen-backend-mix=llvm` is a testing aid for the code generators themselves: LLVM compiles about half of the program's codegen units and nabic's own code generator the rest, so calls, unwinding and the GC's roots cross between the two inside one program. `nabi test -C codegen-backend-mix=llvm` runs the tests from such a build.
+
 ### Doc tests
 
 In a library, `nabi test` also runs the code examples in its docs: each ```` ```nabi ```` block in `///` and `//!` comments and in `README.md` is built as a small program that uses the library, and run. The library's public items are in scope by name, as after `use mathx::*;`. An example that no longer compiles, or whose `assert` fails, fails the test run, so the docs stay correct.
