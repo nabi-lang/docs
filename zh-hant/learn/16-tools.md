@@ -131,6 +131,8 @@ test fib_wrong_panics ... ok
 test result: ok. 1 passed; 0 failed; 1 ignored; 0 diverged; 0 filtered out; finished in 0.31s
 ```
 
+`-C codegen-backend-mix=llvm` 是用來測試程式碼產生器本身的選項：程式中約一半的 codegen 單元由 LLVM 編譯，其餘由 nabic 自己的程式碼產生器編譯，因此在同一個程式裡，呼叫、堆疊展開與 GC 根都會在兩者之間往來。`nabi test -C codegen-backend-mix=llvm` 從這樣的建置執行測試。
+
 ### 文件測試
 
 在函式庫中，`nabi test` 也會執行文件裡的程式碼範例：`///` 與 `//!` 註解以及 `README.md` 中的每個 ```` ```nabi ```` 區塊，都會建置成使用該函式庫的小程式並執行。函式庫的公開項目可以直接以名稱使用，就像寫了 `use mathx::*;` 一樣。範例不再能編譯，或其中的 `assert` 失敗時，整次測試就會失敗，因此文件始終保持正確。
