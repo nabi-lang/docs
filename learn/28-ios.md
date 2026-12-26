@@ -1,6 +1,6 @@
 # 28. iOS
 
-Nabi builds for the iOS simulator on Apple silicon Macs (`aarch64-apple-ios-sim`). Builds for iPhones and iPads (`aarch64-apple-ios`) are in progress: that target is not tested on a device yet and comes in a later release, so for now an app with Nabi code runs in the simulator. An app's screens are Swift, so the Nabi part is a library that Xcode links in, and Swift calls it through the C ABI. Command-line programs also run on the simulator, which is how Nabi's own tests run there.
+Nabi builds for iPhones and iPads (`aarch64-apple-ios`) and for the iOS simulator on Apple silicon Macs (`aarch64-apple-ios-sim`). An app's screens are Swift, so the Nabi part is a library that Xcode links in, and Swift calls it through the C ABI. Command-line programs also run on the simulator, which is how Nabi's own tests run there.
 
 This chapter sets up Xcode, builds a library for an app, calls it from Swift, and runs a program on the simulator.
 
@@ -52,9 +52,10 @@ Package {
 }
 ```
 
-Build it for the simulator:
+Build it for devices and for the simulator:
 
 ```text
+$ nabi build --release --target aarch64-apple-ios
 $ nabi build --release --target aarch64-apple-ios-sim
 ```
 
@@ -64,11 +65,11 @@ Each build writes three files under `target/<target>/release/`:
 - `include/calc.h`: the C declarations of the exported functions.
 - `include/module.modulemap`: makes the header a module named `calc`, which Swift imports.
 
-`xcframework: true` (or `--xcframework` on the command line) also puts the build into `target/release/calc.xcframework`, with a slice for the simulator. Each build adds its own slice, so once device builds come, a build for `aarch64-apple-ios` adds the device slice to the same XCFramework.
+`xcframework: true` (or `--xcframework` on the command line) also puts the build into `target/release/calc.xcframework`, where each build adds its own slice: after the two above it has one for devices and one for the simulator.
 
 ## Calling it from Swift
 
-In the Xcode project, drag `calc.xcframework` into the app target's Frameworks, Libraries, and Embedded Content (Do Not Embed: it is a static library). Choose a simulator as the run destination; Xcode finds the headers and the module map in the slice. Then:
+In the Xcode project, drag `calc.xcframework` into the app target's Frameworks, Libraries, and Embedded Content (Do Not Embed: it is a static library). Choose an iPhone or a simulator as the run destination; Xcode takes the slice for it, with the headers and the module map. Then:
 
 ```text
 import calc
@@ -105,14 +106,9 @@ They run the program with `xcrun simctl spawn` on the booted device and pass it 
 
 ## Devices
 
-Device builds are in progress. A build for `aarch64-apple-ios` stops and names the target to use now:
+An app on an iPhone or iPad lives with what any app there does: the system runs only what the app was signed with, inside its sandbox. An app cannot start other programs (`Command` throws `Unsupported`), nothing is loaded at run time (no plugins or hot reload), signing for a device is Xcode's job, and the main thread's stack is 1 MB, smaller than on a Mac.
 
-```text
-$ nabi build --target aarch64-apple-ios
-nabi: error: target `aarch64-apple-ios` (iOS devices) is in progress: it is not tested on real hardware yet and comes in a later release; for now build for the simulator with `--target aarch64-apple-ios-sim`
-```
-
-When they come, expect what any iPhone or iPad app lives with: the system runs only what the app was signed with, inside its sandbox. An app cannot start other programs (`Command` throws `Unsupported`), nothing is loaded at run time (no plugins or hot reload), signing for a device is Xcode's job, and the main thread's stack is 1 MB, smaller than on a Mac.
+A device runs only signed apps, so `nabi run`, `nabi test` and `nabi bench` do not take `aarch64-apple-ios`: run the app from Xcode, or a program on the simulator.
 
 ## Further reading
 
