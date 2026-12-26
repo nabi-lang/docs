@@ -225,7 +225,7 @@ Under these runners a WASI program starts in the current directory, so relative 
 
 ### Android
 
-`x86_64-linux-android` builds programs and shared libraries for the Android emulator; the link needs the Android NDK. `nabi run` and `nabi test` run them on the emulator through `adb` with a runner script in `NABI_RUNNER`. Setting up, libraries for apps and what differs from Linux are in [chapter 30](30-android.html).
+`aarch64-linux-android` builds programs and shared libraries for Android devices, `x86_64-linux-android` for the emulator on x86-64 computers; the link needs the Android NDK. `nabi run` and `nabi test` run them on a device or the emulator through `adb` with a runner script in `NABI_RUNNER`. Setting up, libraries for apps and what differs from Linux are in [chapter 30](30-android.html).
 
 ## `nabi fmt`: the formatter
 

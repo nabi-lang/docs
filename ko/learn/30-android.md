@@ -1,6 +1,6 @@
 # 30. Android
 
-Nabi는 Android 10 이상용 프로그램과 공유 라이브러리를 빌드합니다. `x86_64-linux-android`는 Android 에뮬레이터(x86_64 시스템 이미지)용으로 빌드합니다. arm64 휴대폰과 태블릿용 빌드(`aarch64-linux-android`)는 진행 중입니다. 이 타깃은 에뮬레이션으로 테스트했지만 아직 기기에서는 테스트하지 않았고 이후 릴리스에서 나옵니다. 앱의 화면은 Java나 Kotlin으로 만들므로, Nabi 부분은 앱이 불러오는 공유 라이브러리가 되고 Java나 Kotlin은 JNI로 그것을 부릅니다. 명령줄 프로그램도 `adb`를 거쳐 에뮬레이터에서 돌며, Nabi 자체 테스트도 거기서 그렇게 돕니다.
+Nabi는 Android 10 이상용 프로그램과 공유 라이브러리를 빌드합니다. `aarch64-linux-android`는 arm64인 휴대폰과 태블릿, 그리고 arm64 시스템 이미지 에뮬레이터용으로 빌드합니다. `x86_64-linux-android`는 x86_64 시스템 이미지 에뮬레이터용으로 빌드합니다. 이 장의 예제는 x86_64 에뮬레이터를 씁니다. 휴대폰용이면 대신 `aarch64-linux-android`를 쓰세요. 앱의 화면은 Java나 Kotlin으로 만들므로, Nabi 부분은 앱이 불러오는 공유 라이브러리가 되고 Java나 Kotlin은 JNI로 그것을 부릅니다. 명령줄 프로그램도 `adb`를 거쳐 기기나 에뮬레이터에서 돕니다.
 
 이 장에서는 NDK를 준비하고, 에뮬레이터에서 프로그램과 테스트를 실행하고, 앱용 라이브러리를 빌드하고, Linux와 다른 점을 정리합니다.
 
@@ -18,7 +18,7 @@ $ nabi build --target x86_64-linux-android
 nabi: error: no Android NDK found (looked in /home/me/Android/Sdk/ndk): set ANDROID_NDK_HOME to the NDK's directory (Android Studio: SDK Manager, SDK Tools, NDK (Side by side); or unpack it from https://developer.android.com/ndk/downloads)
 ```
 
-빌드한 것을 실행하려면 `adb`(SDK Manager, SDK Tools, Android SDK Platform-Tools)와, Android Studio의 Device Manager에서 만든 Android 10(API 레벨 29) 이상의 x86_64 시스템 이미지 에뮬레이터도 필요합니다. x86_64 시스템 이미지는 x86-64 컴퓨터에서만 돕니다. Apple silicon Mac의 에뮬레이터는 arm64 이미지만 실행하므로, 기기용 빌드가 나오기 전까지는 Mac에서 빌드하고 x86-64 기계에서 실행합니다.
+빌드한 것을 실행하려면 `adb`(SDK Manager, SDK Tools, Android SDK Platform-Tools)와, USB 디버깅을 켠 기기나 Android Studio의 Device Manager에서 만든 에뮬레이터가 필요합니다. 둘 다 Android 10(API 레벨 29) 이상이어야 합니다. 에뮬레이터는 컴퓨터와 같은 종류의 시스템 이미지를 실행합니다. x86-64 컴퓨터에서는 x86_64 이미지를, Apple silicon Mac에서는 arm64 이미지를 실행하므로 Mac에서는 `aarch64-linux-android`로 빌드합니다.
 
 ## 에뮬레이터에서 프로그램 실행
 
@@ -93,7 +93,7 @@ Package {
 }
 ```
 
-`nabi build --release --target x86_64-linux-android`(매니페스트 필드 없이는 `--crate-type=cdylib`)는 `target/x86_64-linux-android/release/libcalc.so`를 씁니다. 패키지, 패키지가 쓰는 표준 라이브러리, 런타임을 담은 라이브러리 하나입니다. 앱의 `app/src/main/jniLibs/x86_64/`(기기용 빌드가 나오면 `arm64-v8a/`) 아래에 복사하면 Android 빌드가 APK에 넣습니다. 그다음 Kotlin에서 이렇게 씁니다.
+`nabi build --release --target x86_64-linux-android`(매니페스트 필드 없이는 `--crate-type=cdylib`)는 `target/x86_64-linux-android/release/libcalc.so`를 씁니다. 패키지, 패키지가 쓰는 표준 라이브러리, 런타임을 담은 라이브러리 하나입니다. 앱의 `app/src/main/jniLibs/x86_64/`(`aarch64-linux-android`로 빌드한 것은 `arm64-v8a/`이며, 휴대폰용 앱에는 이것이 필요합니다) 아래에 복사하면 Android 빌드가 APK에 넣습니다. 그다음 Kotlin에서 이렇게 씁니다.
 
 ```text
 package com.example.app
@@ -144,17 +144,10 @@ unknown time zone `Asia/Seoul`: this system has no tz database in /usr/share/zon
 
 **네트워크.** `std::net`과 TLS는 동작합니다. 시스템이 신뢰하는 루트 인증서는 `/apex/com.android.conscrypt/cacerts`(Android 14 이상)나 `/system/etc/security/cacerts`에서 옵니다. 앱이 소켓을 쓰려면 매니페스트에 `INTERNET` 권한이 있어야 합니다.
 
-**기기.** `aarch64-linux-android`용 빌드는 멈추고 지금 쓸 타깃을 알려 줍니다.
-
-```text
-$ nabi build --target aarch64-linux-android
-nabi: error: target `aarch64-linux-android` (64-bit ARM Android devices) is in progress: it is not tested on real hardware yet and comes in a later release; for now build for the emulator with `--target x86_64-linux-android`
-```
-
 ## 요약
 
 - NDK를 설치합니다. `nabi`는 Android SDK에서 NDK를 찾고, 다른 곳에 있으면 `ANDROID_NDK_HOME`을 설정합니다.
-- `--target x86_64-linux-android`는 에뮬레이터용으로 빌드합니다. 기기용인 `aarch64-linux-android`는 진행 중입니다.
+- `--target aarch64-linux-android`는 기기용으로, `--target x86_64-linux-android`는 x86-64 컴퓨터의 에뮬레이터용으로 빌드합니다.
 - `adb push`와 `adb shell`로 프로그램을 실행합니다. `NABI_RUNNER`에 러너 스크립트를 주면 `nabi run`과 `nabi test`가 그렇게 합니다.
 - 앱의 코드는 JNI 이름을 쓰는 `cdylib`이며, `jniLibs/<abi>/` 아래에 두고 `System.loadLibrary`로 불러옵니다.
 - tz 데이터베이스와 `/tmp`가 없습니다. 시간대는 Kotlin에서 가져오고 `TMPDIR`을 설정합니다.

@@ -225,7 +225,7 @@ $ NABI_RUNNER="qemu-aarch64 -L /opt/aarch64-sysroot" nabi test --target aarch64-
 
 ### Android
 
-`x86_64-linux-android` 為 Android 模擬器建置程式與共用函式庫，連結需要 Android NDK。把執行器指令碼設到 `NABI_RUNNER` 中，`nabi run` 和 `nabi test` 就會透過 `adb` 在模擬器上執行它們。準備工作、給 app 使用的函式庫以及與 Linux 的不同之處請見[第 30 章](30-android.html)。
+`aarch64-linux-android` 為 Android 裝置建置程式與共用函式庫，`x86_64-linux-android` 為 x86-64 電腦上的模擬器建置，連結需要 Android NDK。把執行器指令碼設到 `NABI_RUNNER` 中，`nabi run` 和 `nabi test` 就會透過 `adb` 在裝置或模擬器上執行它們。準備工作、給 app 使用的函式庫以及與 Linux 的不同之處請見[第 30 章](30-android.html)。
 
 ## `nabi fmt`：格式化工具
 
