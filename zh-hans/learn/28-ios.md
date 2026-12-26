@@ -1,6 +1,6 @@
 # 28. iOS
 
-Nabi 可以在 Apple silicon Mac 上为 iOS 模拟器构建（`aarch64-apple-ios-sim`）。面向 iPhone 和 iPad 的构建（`aarch64-apple-ios`）还在进行中：这个目标尚未在真实设备上测试，会在以后的版本中提供，所以目前含有 Nabi 代码的应用只能在模拟器中运行。应用的界面用 Swift 编写，因此 Nabi 部分是一个由 Xcode 链接进来的库，Swift 通过 C ABI 调用它。命令行程序也能在模拟器上运行，Nabi 自己的测试就是这样在模拟器上运行的。
+Nabi 可以为 iPhone 和 iPad（`aarch64-apple-ios`）构建，也可以为 Apple silicon Mac 上的 iOS 模拟器（`aarch64-apple-ios-sim`）构建。应用的界面用 Swift 编写，因此 Nabi 部分是一个由 Xcode 链接进来的库，Swift 通过 C ABI 调用它。命令行程序也能在模拟器上运行，Nabi 自己的测试就是这样在模拟器上运行的。
 
 本章配置 Xcode，为应用构建一个库，从 Swift 调用它，并在模拟器上运行一个程序。
 
@@ -52,9 +52,10 @@ Package {
 }
 ```
 
-为模拟器构建：
+为设备和模拟器构建：
 
 ```text
+$ nabi build --release --target aarch64-apple-ios
 $ nabi build --release --target aarch64-apple-ios-sim
 ```
 
@@ -64,11 +65,11 @@ $ nabi build --release --target aarch64-apple-ios-sim
 - `include/calc.h`：导出函数的 C 声明。
 - `include/module.modulemap`：把头文件变成名为 `calc` 的模块，供 Swift 导入。
 
-`xcframework: true`（或命令行上的 `--xcframework`）还会把构建结果放进 `target/release/calc.xcframework`，其中有一个模拟器切片。每次构建都会添加它自己的切片，所以等设备构建可用后，为 `aarch64-apple-ios` 构建会把设备切片加进同一个 XCFramework。
+`xcframework: true`（或命令行上的 `--xcframework`）还会把构建结果放进 `target/release/calc.xcframework`，每次构建都会添加它自己的切片：完成上面两次构建后，其中有一个设备切片和一个模拟器切片。
 
 ## 从 Swift 调用
 
-在 Xcode 项目中，把 `calc.xcframework` 拖进应用目标的 Frameworks, Libraries, and Embedded Content（选择 Do Not Embed：它是静态库）。选择一个模拟器作为运行目标；Xcode 会在切片中找到头文件和模块映射。然后：
+在 Xcode 项目中，把 `calc.xcframework` 拖进应用目标的 Frameworks, Libraries, and Embedded Content（选择 Do Not Embed：它是静态库）。选择一台 iPhone 或一个模拟器作为运行目标；Xcode 会使用对应的切片，以及其中的头文件和模块映射。然后：
 
 ```text
 import calc
@@ -105,14 +106,9 @@ hello from the simulator
 
 ## 设备
 
-设备构建还在进行中。为 `aarch64-apple-ios` 构建会停止，并给出目前应使用的目标：
+在 iPhone 和 iPad 上，应用要遵守所有应用都有的限制：系统只运行应用签名时包含的内容，并且运行在沙箱中。应用不能启动其他程序（`Command` 抛出 `Unsupported`），运行时不加载任何东西（没有插件或热重载），为设备签名由 Xcode 负责，主线程的栈是 1 MB，比 Mac 上小。
 
-```text
-$ nabi build --target aarch64-apple-ios
-nabi: error: target `aarch64-apple-ios` (iOS devices) is in progress: it is not tested on real hardware yet and comes in a later release; for now build for the simulator with `--target aarch64-apple-ios-sim`
-```
-
-设备构建可用之后，会面临所有 iPhone 和 iPad 应用都有的限制：系统只运行应用签名时包含的内容，并且运行在沙箱中。应用不能启动其他程序（`Command` 抛出 `Unsupported`），运行时不加载任何东西（没有插件或热重载），为设备签名由 Xcode 负责，主线程的栈是 1 MB，比 Mac 上小。
+设备只运行已签名的应用，所以 `nabi run`、`nabi test` 和 `nabi bench` 不接受 `aarch64-apple-ios`：请从 Xcode 运行应用，或在模拟器上运行程序。
 
 ## 延伸阅读
 

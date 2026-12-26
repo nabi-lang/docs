@@ -1,6 +1,6 @@
 # 28. iOS
 
-Nabi 可以在 Apple silicon Mac 上為 iOS 模擬器（`aarch64-apple-ios-sim`）建置。為 iPhone 和 iPad（`aarch64-apple-ios`）建置的支援仍在進行中：這個目標尚未在裝置上測試，會在之後的版本推出，所以目前含有 Nabi 程式碼的 app 只在模擬器中執行。app 的畫面以 Swift 撰寫，因此 Nabi 的部分是一個由 Xcode 連結進去的函式庫，Swift 透過 C ABI 呼叫它。命令列程式也能在模擬器上執行，Nabi 自己的測試就是這樣在上面執行的。
+Nabi 可以為 iPhone 和 iPad（`aarch64-apple-ios`）建置，也可以為 Apple silicon Mac 上的 iOS 模擬器（`aarch64-apple-ios-sim`）建置。app 的畫面以 Swift 撰寫，因此 Nabi 的部分是一個由 Xcode 連結進去的函式庫，Swift 透過 C ABI 呼叫它。命令列程式也能在模擬器上執行，Nabi 自己的測試就是這樣在上面執行的。
 
 本章會設定 Xcode、為 app 建置函式庫、從 Swift 呼叫它，並在模擬器上執行程式。
 
@@ -52,9 +52,10 @@ Package {
 }
 ```
 
-為模擬器建置：
+為裝置和模擬器建置：
 
 ```text
+$ nabi build --release --target aarch64-apple-ios
 $ nabi build --release --target aarch64-apple-ios-sim
 ```
 
@@ -64,11 +65,11 @@ $ nabi build --release --target aarch64-apple-ios-sim
 - `include/calc.h`：匯出函式的 C 宣告。
 - `include/module.modulemap`：把標頭檔變成名為 `calc` 的模組，供 Swift 匯入。
 
-`xcframework: true`（或在命令列上加 `--xcframework`）還會把建置結果放進 `target/release/calc.xcframework`，其中含有一個給模擬器用的 slice。每次建置都會加入自己的 slice，所以等裝置建置推出後，為 `aarch64-apple-ios` 建置就會把裝置的 slice 加進同一個 XCFramework。
+`xcframework: true`（或在命令列上加 `--xcframework`）還會把建置結果放進 `target/release/calc.xcframework`，每次建置都會加入自己的 slice：完成上面兩次建置後，其中各有一個給裝置和給模擬器用的 slice。
 
 ## 從 Swift 呼叫
 
-在 Xcode 專案中，把 `calc.xcframework` 拖進 app 目標的 Frameworks, Libraries, and Embedded Content（選 Do Not Embed：它是靜態函式庫）。選一個模擬器作為執行目的地；Xcode 會在 slice 中找到標頭檔和 module map。接著：
+在 Xcode 專案中，把 `calc.xcframework` 拖進 app 目標的 Frameworks, Libraries, and Embedded Content（選 Do Not Embed：它是靜態函式庫）。選一台 iPhone 或一個模擬器作為執行目的地；Xcode 會使用對應的 slice，以及其中的標頭檔和 module map。接著：
 
 ```text
 import calc
@@ -105,14 +106,9 @@ hello from the simulator
 
 ## 裝置
 
-裝置建置仍在進行中。為 `aarch64-apple-ios` 建置會停下來，並指出目前該用的目標：
+在 iPhone 和 iPad 上，app 要遵守所有 app 都有的限制：系統只執行 app 簽署時包含的內容，而且都在它的沙箱之內。app 不能啟動其他程式（`Command` 會擲回 `Unsupported`），執行時不會載入任何東西（沒有外掛，也沒有熱重載），為裝置簽署是 Xcode 的工作，而且主執行緒的堆疊是 1 MB，比 Mac 上小。
 
-```text
-$ nabi build --target aarch64-apple-ios
-nabi: error: target `aarch64-apple-ios` (iOS devices) is in progress: it is not tested on real hardware yet and comes in a later release; for now build for the simulator with `--target aarch64-apple-ios-sim`
-```
-
-等它推出後，你會遇到所有 iPhone 或 iPad app 都要面對的限制：系統只執行 app 簽署時包含的內容，而且都在它的沙箱之內。app 不能啟動其他程式（`Command` 會擲回 `Unsupported`），執行時不會載入任何東西（沒有外掛，也沒有熱重載），為裝置簽署是 Xcode 的工作，而且主執行緒的堆疊是 1 MB，比 Mac 上小。
+裝置只執行已簽署的 app，所以 `nabi run`、`nabi test` 和 `nabi bench` 不接受 `aarch64-apple-ios`：請從 Xcode 執行 app，或在模擬器上執行程式。
 
 ## 延伸閱讀
 

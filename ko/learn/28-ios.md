@@ -1,6 +1,6 @@
 # 28. iOS
 
-Nabi는 Apple silicon Mac의 iOS 시뮬레이터(`aarch64-apple-ios-sim`)를 대상으로 빌드합니다. iPhone과 iPad용 빌드(`aarch64-apple-ios`)는 진행 중입니다. 이 타깃은 아직 기기에서 테스트하지 않았고 이후 릴리스에서 나오므로, 지금은 Nabi 코드가 든 앱을 시뮬레이터에서 실행합니다. 앱의 화면은 Swift로 만들므로, Nabi 부분은 Xcode가 링크해 넣는 라이브러리가 되고 Swift는 C ABI로 그것을 부릅니다. 명령줄 프로그램도 시뮬레이터에서 돌며, Nabi 자체 테스트도 그렇게 돕니다.
+Nabi는 iPhone과 iPad(`aarch64-apple-ios`), 그리고 Apple silicon Mac의 iOS 시뮬레이터(`aarch64-apple-ios-sim`)를 대상으로 빌드합니다. 앱의 화면은 Swift로 만들므로, Nabi 부분은 Xcode가 링크해 넣는 라이브러리가 되고 Swift는 C ABI로 그것을 부릅니다. 명령줄 프로그램도 시뮬레이터에서 돌며, Nabi 자체 테스트도 그렇게 돕니다.
 
 이 장에서는 Xcode를 준비하고, 앱용 라이브러리를 빌드해 Swift에서 부르고, 시뮬레이터에서 프로그램을 실행합니다.
 
@@ -52,9 +52,10 @@ Package {
 }
 ```
 
-시뮬레이터용으로 빌드합니다.
+기기용과 시뮬레이터용으로 빌드합니다.
 
 ```text
+$ nabi build --release --target aarch64-apple-ios
 $ nabi build --release --target aarch64-apple-ios-sim
 ```
 
@@ -64,11 +65,11 @@ $ nabi build --release --target aarch64-apple-ios-sim
 - `include/calc.h`: export한 함수의 C 선언.
 - `include/module.modulemap`: 헤더를 `calc`라는 모듈로 만들어 Swift가 import합니다.
 
-`xcframework: true`(명령줄에서는 `--xcframework`)는 빌드를 `target/release/calc.xcframework`에도 넣습니다. 시뮬레이터용 슬라이스가 들어 있습니다. 빌드마다 자기 슬라이스를 넣으므로, 기기용 빌드가 나오면 `aarch64-apple-ios`용 빌드가 같은 XCFramework에 기기용 슬라이스를 더합니다.
+`xcframework: true`(명령줄에서는 `--xcframework`)는 빌드를 `target/release/calc.xcframework`에도 넣습니다. 빌드마다 자기 슬라이스를 넣으므로, 위의 두 빌드를 마치면 기기용과 시뮬레이터용 슬라이스가 하나씩 들어 있습니다.
 
 ## Swift에서 부르기
 
-Xcode 프로젝트에서 `calc.xcframework`를 앱 타깃의 Frameworks, Libraries, and Embedded Content로 끌어다 놓습니다(정적 라이브러리이므로 Do Not Embed). 실행 목적지로 시뮬레이터를 고르면 Xcode가 슬라이스 안의 헤더와 module map을 찾습니다. 그러면 이렇게 씁니다.
+Xcode 프로젝트에서 `calc.xcframework`를 앱 타깃의 Frameworks, Libraries, and Embedded Content로 끌어다 놓습니다(정적 라이브러리이므로 Do Not Embed). 실행 목적지로 iPhone이나 시뮬레이터를 고르면 Xcode가 그에 맞는 슬라이스와 그 안의 헤더, module map을 씁니다. 그러면 이렇게 씁니다.
 
 ```text
 import calc
@@ -105,14 +106,9 @@ hello from the simulator
 
 ## 기기
 
-기기용 빌드는 진행 중입니다. `aarch64-apple-ios`용 빌드는 멈추고 지금 쓸 타깃을 알려 줍니다.
+iPhone과 iPad에서는 여느 앱과 같은 제약을 따릅니다. 시스템은 앱이 서명한 것만, 앱의 샌드박스 안에서 실행합니다. 앱은 다른 프로그램을 시작할 수 없고(`Command`는 `Unsupported`를 던짐), 실행 중에 코드를 불러오지 않으며(플러그인과 핫 리로드 없음), 기기용 서명은 Xcode가 맡고, 메인 스레드의 스택은 1 MB로 Mac보다 작습니다.
 
-```text
-$ nabi build --target aarch64-apple-ios
-nabi: error: target `aarch64-apple-ios` (iOS devices) is in progress: it is not tested on real hardware yet and comes in a later release; for now build for the simulator with `--target aarch64-apple-ios-sim`
-```
-
-기기용 빌드가 나오면 iPhone과 iPad 앱이 늘 따르는 제약이 그대로 있습니다. 시스템은 앱이 서명한 것만, 앱의 샌드박스 안에서 실행합니다. 앱은 다른 프로그램을 시작할 수 없고(`Command`는 `Unsupported`를 던짐), 실행 중에 코드를 불러오지 않으며(플러그인과 핫 리로드 없음), 기기용 서명은 Xcode가 맡고, 메인 스레드의 스택은 1 MB로 Mac보다 작습니다.
+기기는 서명한 앱만 실행하므로 `nabi run`, `nabi test`, `nabi bench`에는 `aarch64-apple-ios`를 쓸 수 없습니다. 앱은 Xcode에서 실행하고, 프로그램은 시뮬레이터에서 실행하세요.
 
 ## 더 읽을거리
 
