@@ -1,6 +1,6 @@
 # 30. Android
 
-Nabi 为 Android 10 及以后的版本构建程序和共享库。`x86_64-linux-android` 为 Android 模拟器（x86_64 系统镜像）构建。面向 arm64 手机和平板的构建（`aarch64-linux-android`）仍在进行中：这个目标已在模拟环境中测试，但尚未在设备上测试，会在以后的版本中提供。应用的界面用 Java 或 Kotlin 编写，因此 Nabi 部分是应用加载的共享库，Java 或 Kotlin 通过 JNI 调用它。命令行程序也可以通过 `adb` 在模拟器上运行，Nabi 自己的测试就是这样在那里运行的。
+Nabi 为 Android 10 及以后的版本构建程序和共享库。`aarch64-linux-android` 为 arm64 的手机和平板构建，也适用于使用 arm64 系统镜像的模拟器；`x86_64-linux-android` 为使用 x86_64 系统镜像的模拟器构建。本章的示例使用 x86_64 模拟器：要在手机上运行，请改用 `aarch64-linux-android`。应用的界面用 Java 或 Kotlin 编写，因此 Nabi 部分是应用加载的共享库，Java 或 Kotlin 通过 JNI 调用它。命令行程序也可以通过 `adb` 在设备或模拟器上运行。
 
 本章配置 NDK，在模拟器上运行程序及其测试，为应用构建一个库，并列出与 Linux 的不同之处。
 
@@ -18,7 +18,7 @@ $ nabi build --target x86_64-linux-android
 nabi: error: no Android NDK found (looked in /home/me/Android/Sdk/ndk): set ANDROID_NDK_HOME to the NDK's directory (Android Studio: SDK Manager, SDK Tools, NDK (Side by side); or unpack it from https://developer.android.com/ndk/downloads)
 ```
 
-要运行构建出的程序，还需要 `adb`（SDK Manager、SDK Tools、Android SDK Platform-Tools），以及在 Android Studio 的 Device Manager 中创建的、使用 Android 10（API level 29）或更高版本 x86_64 系统镜像的模拟器。x86_64 系统镜像需要 x86-64 计算机：在 Apple silicon Mac 上，模拟器只运行 arm64 镜像，所以在设备构建推出之前，请在 Mac 上构建，在 x86-64 机器上运行。
+要运行构建出的程序，还需要 `adb`（SDK Manager、SDK Tools、Android SDK Platform-Tools），以及一台打开了 USB 调试的设备，或在 Android Studio 的 Device Manager 中创建的模拟器，系统为 Android 10（API level 29）或更高版本。模拟器运行与计算机同类的系统镜像：x86-64 计算机上是 x86_64 镜像，Apple silicon Mac 上是 arm64 镜像，所以在 Mac 上请为 `aarch64-linux-android` 构建。
 
 ## 在模拟器上运行程序
 
@@ -93,7 +93,7 @@ Package {
 }
 ```
 
-`nabi build --release --target x86_64-linux-android`（没有这个清单字段时用 `--crate-type=cdylib`）写出 `target/x86_64-linux-android/release/libcalc.so`：包、它用到的标准库和运行时，合成一个库。把它复制到应用的 `app/src/main/jniLibs/x86_64/` 下（设备构建推出后则是 `arm64-v8a/`），Android 构建会把它打包进 APK。然后在 Kotlin 中：
+`nabi build --release --target x86_64-linux-android`（没有这个清单字段时用 `--crate-type=cdylib`）写出 `target/x86_64-linux-android/release/libcalc.so`：包、它用到的标准库和运行时，合成一个库。把它复制到应用的 `app/src/main/jniLibs/x86_64/` 下（为 `aarch64-linux-android` 构建的放在 `arm64-v8a/` 下，面向手机的应用需要它），Android 构建会把它打包进 APK。然后在 Kotlin 中：
 
 ```text
 package com.example.app
@@ -144,17 +144,10 @@ unknown time zone `Asia/Seoul`: this system has no tz database in /usr/share/zon
 
 **网络。** `std::net` 和 TLS 可以使用；系统信任的根证书来自 `/apex/com.android.conscrypt/cacerts`（Android 14 及以后）或 `/system/etc/security/cacerts`。应用要使用套接字，清单中必须有 `INTERNET` 权限。
 
-**设备。** 面向 `aarch64-linux-android` 的构建会停止，并给出现在应使用的目标：
-
-```text
-$ nabi build --target aarch64-linux-android
-nabi: error: target `aarch64-linux-android` (64-bit ARM Android devices) is in progress: it is not tested on real hardware yet and comes in a later release; for now build for the emulator with `--target x86_64-linux-android`
-```
-
 ## 小结
 
 - 安装 NDK；`nabi` 会在 Android SDK 中找到它，也可以设置 `ANDROID_NDK_HOME`。
-- `--target x86_64-linux-android` 为模拟器构建；面向设备的 `aarch64-linux-android` 仍在进行中。
+- `--target aarch64-linux-android` 为设备构建，`--target x86_64-linux-android` 为 x86-64 计算机上的模拟器构建。
 - 用 `adb push` 和 `adb shell` 运行程序；把运行器脚本设到 `NABI_RUNNER` 中，`nabi run` 和 `nabi test` 就会这样做。
 - 应用的代码是使用 JNI 命名的 `cdylib`，放在 `jniLibs/<abi>/` 下，用 `System.loadLibrary` 加载。
 - 没有 tz 数据库，也没有 `/tmp`：从 Kotlin 取得时区，并设置 `TMPDIR`。

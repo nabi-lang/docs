@@ -225,7 +225,7 @@ Xcode가 있는 Mac에서는 `aarch64-apple-ios-sim` 프로그램이 부팅된 i
 
 ### Android
 
-`x86_64-linux-android`는 Android 에뮬레이터용 프로그램과 공유 라이브러리를 빌드하며, 링크에는 Android NDK가 필요합니다. `NABI_RUNNER`에 러너 스크립트를 주면 `nabi run`과 `nabi test`가 `adb`를 거쳐 에뮬레이터에서 실행합니다. 준비, 앱용 라이브러리, Linux와 다른 점은 [30장](30-android.html)에 있습니다.
+`aarch64-linux-android`는 Android 기기용, `x86_64-linux-android`는 x86-64 컴퓨터의 에뮬레이터용 프로그램과 공유 라이브러리를 빌드하며, 링크에는 Android NDK가 필요합니다. `NABI_RUNNER`에 러너 스크립트를 주면 `nabi run`과 `nabi test`가 `adb`를 거쳐 기기나 에뮬레이터에서 실행합니다. 준비, 앱용 라이브러리, Linux와 다른 점은 [30장](30-android.html)에 있습니다.
 
 ## `nabi fmt`: 포매터
 

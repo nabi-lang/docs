@@ -1,6 +1,6 @@
 # 30. Android
 
-Nabi builds programs and shared libraries for Android 10 and later. `x86_64-linux-android` builds for the Android emulator (an x86_64 system image). Builds for arm64 phones and tablets (`aarch64-linux-android`) are in progress: that target is tested under emulation but not on a device yet, and comes in a later release. An app's screens are Java or Kotlin, so the Nabi part is a shared library the app loads, and Java or Kotlin calls it through JNI. Command-line programs also run on the emulator, through `adb`, which is how Nabi's own tests run there.
+Nabi builds programs and shared libraries for Android 10 and later. `aarch64-linux-android` builds for phones and tablets, which are arm64, and for an emulator with an arm64 system image; `x86_64-linux-android` builds for an emulator with an x86_64 one. The examples here use the x86_64 emulator: for a phone, write `aarch64-linux-android` instead. An app's screens are Java or Kotlin, so the Nabi part is a shared library the app loads, and Java or Kotlin calls it through JNI. Command-line programs also run on a device or the emulator, through `adb`.
 
 This chapter sets up the NDK, runs a program and its tests on the emulator, builds a library for an app, and lists what differs from Linux.
 
@@ -18,7 +18,7 @@ $ nabi build --target x86_64-linux-android
 nabi: error: no Android NDK found (looked in /home/me/Android/Sdk/ndk): set ANDROID_NDK_HOME to the NDK's directory (Android Studio: SDK Manager, SDK Tools, NDK (Side by side); or unpack it from https://developer.android.com/ndk/downloads)
 ```
 
-To run what you build, you also need `adb` (SDK Manager, SDK Tools, Android SDK Platform-Tools) and an emulator with an x86_64 system image of Android 10 (API level 29) or later, made in Android Studio's Device Manager. x86_64 system images need an x86-64 computer: on an Apple silicon Mac, the emulator runs arm64 images only, so build there and run on an x86-64 machine until device builds come.
+To run what you build, you also need `adb` (SDK Manager, SDK Tools, Android SDK Platform-Tools) and a device with USB debugging on, or an emulator made in Android Studio's Device Manager, with Android 10 (API level 29) or later. The emulator runs system images of the computer's own kind: x86_64 ones on an x86-64 computer, arm64 ones on an Apple silicon Mac, where you build for `aarch64-linux-android`.
 
 ## A program on the emulator
 
@@ -93,7 +93,7 @@ Package {
 }
 ```
 
-`nabi build --release --target x86_64-linux-android` (or `--crate-type=cdylib` without the manifest field) writes `target/x86_64-linux-android/release/libcalc.so`: the package, the standard library it uses and the runtime, in one library. Copy it into the app under `app/src/main/jniLibs/x86_64/` (`arm64-v8a/` once device builds come); the Android build packs it into the APK. Then, in Kotlin:
+`nabi build --release --target x86_64-linux-android` (or `--crate-type=cdylib` without the manifest field) writes `target/x86_64-linux-android/release/libcalc.so`: the package, the standard library it uses and the runtime, in one library. Copy it into the app under `app/src/main/jniLibs/x86_64/` (a build for `aarch64-linux-android` goes under `arm64-v8a/`; an app for phones needs that one); the Android build packs it into the APK. Then, in Kotlin:
 
 ```text
 package com.example.app
@@ -144,17 +144,10 @@ An app knows its zone in Kotlin (`java.util.TimeZone.getDefault()`): pass its of
 
 **Network.** `std::net` and TLS work; the system's trusted roots come from `/apex/com.android.conscrypt/cacerts` (Android 14 and later) or `/system/etc/security/cacerts`. An app needs the `INTERNET` permission in its manifest for any socket.
 
-**Devices.** A build for `aarch64-linux-android` stops and names the target to use now:
-
-```text
-$ nabi build --target aarch64-linux-android
-nabi: error: target `aarch64-linux-android` (64-bit ARM Android devices) is in progress: it is not tested on real hardware yet and comes in a later release; for now build for the emulator with `--target x86_64-linux-android`
-```
-
 ## Summary
 
 - Install the NDK; `nabi` finds it in the Android SDK, or set `ANDROID_NDK_HOME`.
-- `--target x86_64-linux-android` builds for the emulator; `aarch64-linux-android`, for devices, is in progress.
+- `--target aarch64-linux-android` builds for devices, `--target x86_64-linux-android` for the emulator on x86-64 computers.
 - `adb push` and `adb shell` run a program; a runner script in `NABI_RUNNER` lets `nabi run` and `nabi test` do it.
 - An app's code is a `cdylib` with JNI names, under `jniLibs/<abi>/`, loaded with `System.loadLibrary`.
 - No tz database and no `/tmp`: bring the zone from Kotlin and set `TMPDIR`.
