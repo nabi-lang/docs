@@ -133,6 +133,45 @@ test result: ok. 1 passed; 0 failed; 1 ignored; 0 diverged; 0 filtered out; fini
 
 `-C codegen-backend-mix=llvm` is a testing aid for the code generators themselves: LLVM compiles about half of the program's codegen units and nabic's own code generator the rest, so calls, unwinding and the GC's roots cross between the two inside one program. `nabi test -C codegen-backend-mix=llvm` runs the tests from such a build.
 
+### Tests that take parameters
+
+A test may take parameters. `nabi test` then runs it on 100 inputs it makes for their types, small numbers and the ends of their ranges often among them. State what must hold for any input, not one expected result. Here `largest` is wrong for a list of negative numbers only:
+
+```nabi norun
+#[test]
+fn largest_is_in_the_list(xs: List<i64>) {
+    if !xs.is_empty() { assert(xs.contains(largest(xs))); }
+}
+```
+
+```text
+thread 'main' panicked at src/main.nabi:26:25:
+assertion failed
+input 18 of 100 failed; the smallest found that fails the same way:
+    xs = [-1]
+run it again: nabi test largest_is_in_the_list --seed=7
+```
+
+When an input fails, `nabi test` looks for a smaller one that fails the same way and prints it, with the `--seed` that makes the same inputs again. `--runs=N` changes how many inputs each test gets.
+
+Integers, floats, `bool`, `char`, `str`, lists, sets, dictionaries, arrays, tuples and `T | none` are made for you. For your own type, derive `Generate`, or implement it when not every value is valid:
+
+```nabi norun
+use std::test::{Gen, Generate};
+
+#[derive(Generate, Debug)]
+struct Point { x: i32; y: i32; }
+
+#[derive(Debug)]
+struct Percent { n: i64; }
+
+impl Generate for Percent {
+    fn generate(ref g: Gen) -> Percent { Percent { n: g.range(0..=100) } }
+}
+```
+
+The type needs `Debug` too, to be printed.
+
 ### Doc tests
 
 In a library, `nabi test` also runs the code examples in its docs: each ```` ```nabi ```` block in `///` and `//!` comments and in `README.md` is built as a small program that uses the library, and run. The library's public items are in scope by name, as after `use mathx::*;`. An example that no longer compiles, or whose `assert` fails, fails the test run, so the docs stay correct.
@@ -197,6 +236,36 @@ println(f"{s.collections} collections, longest pause {s.pause_max_ns / 1000} us"
 ```
 
 `bare::gc::collect()` runs a full collection and stops every thread for all of it: calling it to "clean up" between frames makes each frame longer. To keep pauses out of a frame, use `collect_young`, a pause goal, `no_collect` and arenas ([chapter 25](25-gc-pauses.html)).
+
+## What uses the memory: `nabi run --heap-profile`
+
+`nabi run --heap-profile` runs the program and then reports the heap as it was near its largest: which types held the memory, what kept them alive, and which lines allocated them. This program keeps every order it has loaded:
+
+```text
+$ nabi run --heap-profile
+20000 orders, the last 19999
+
+heap after 0.046 s, near its largest: 3.1 MiB in 45,916 objects
+
+what uses the memory
+       bytes      %     objects  type
+     1.4 MiB  45.9%      15,305  [str]
+   717.4 KiB  23.0%      15,305  str
+   717.4 KiB  23.0%      15,304  List<str>
+   256.0 KiB   8.2%           1  [Order]
+
+what keeps it alive (freed if this let go)
+       bytes      %  owner
+     3.1 MiB  100.0%  local variables of main
+
+how the largest types are reached
+  [str], 1.4 MiB
+     1.4 MiB  local variables of main -> List<Order> -> [Order] .tags -> List<str> -> [str]
+```
+
+`[Order]` is the buffer of a list, and `str` the text itself. The second table answers what to change: the memory is freed once that variable lets go of it.
+
+A server does not end, so build it with `nabi build --heap-profile` and start it with `NABIR_HEAP_PROFILE=app.heap`. It rewrites that file whenever the heap has grown by about a fifth, and `nabi inspect app.heap` prints the report. A program can also save its heap at a moment of its choice with `bare::gc::heap_profile()`. The lines that allocated are known on x86_64 and arm64, not on WebAssembly.
 
 ## Other targets
 
