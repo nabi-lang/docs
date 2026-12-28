@@ -333,8 +333,29 @@ println(f"2^100 = {big}");
 
 An `int` becomes an `f64` with `big.to_f64()`, which rounds to the nearest value. Rounding is not lossless, so `into()` and `as f64` do not compile for it; `try f64::try_from(big)` throws instead of giving `inf` when the value is past `f64::MAX`.
 
+A power of an `int` is exact too: `big ** 200`.
+
 > [!NOTE]
 > Advanced: `int` also has number-theory helpers such as `isqrt`, `modpow`, `gcd`, and `lcm`. They are listed in the [`int` API](../std/core/num/bigint.html).
+
+## 128-bit integers: `i128` and `u128`
+
+`i128` and `u128` hold values past the 64-bit types but keep a fixed size: long identifiers, or the product of two `i64`. They work like the other fixed-width integers: the same operators, methods and `as`, and a panic on overflow. A `match` pattern takes no 128-bit literal; compare in a guard (`x if x == 0 =>`).
+
+```nabi
+let price: i64 = 9_000_000_000;
+let count: i64 = 5_000_000_000;
+let total = price as i128 * count as i128;
+println(f"{total}");
+
+let id: u128 = 0x0123_4567_89ab_cdef_0123_4567_89ab_cdef;
+println(f"{id:x}");
+```
+
+```output
+45000000000000000000
+123456789abcdef0123456789abcdef
+```
 
 ## Constants
 
@@ -363,7 +384,7 @@ welcome: 58 seats left
 - `len()` and indexes are `usize`; convert with `as` to mix them with `i64`.
 - `/` and `%` truncate toward zero; `%%` is floored modulo. Overflow panics in every build unless overflow checks are turned off.
 - `[...]` is a `List`; with a `[T; N]` type it is a fixed array. `[v; n]` is a fixed array whose elements are separate copies of `v`. Print a `List` with `{:?}`.
-- `int` is an unbounded integer; `const` is a compile-time constant.
+- `int` is an unbounded integer, and `i128` / `u128` are fixed at 128 bits; `const` is a compile-time constant.
 
 ## Further reading
 

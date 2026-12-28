@@ -47,6 +47,31 @@ println(f"{half(7)} {half(1.5)}");
 3.5 0.75
 ```
 
+### 每個變體都有的方法
+
+當每個變體都有同一個方法時，可以直接在和型別的值上呼叫它。執行的是該值目前所持變體的方法，和在每個分支中呼叫它的 `match` 相同。
+
+```nabi
+struct Circle { r: f64; }
+struct Square { side: f64; }
+impl Circle { fn area(self) -> f64 { 3.0 * self.r * self.r } }
+impl Square { fn area(self) -> f64 { self.side * self.side } }
+
+fn show(shape: Circle | Square) {
+    println(f"area {shape.area()}");
+}
+
+show(Circle { r: 2.0 });
+show(Square { side: 3.0 });
+```
+
+```output
+area 12
+area 9
+```
+
+這些方法的參數型別和回傳型別必須相同，而且都不能接受 `ref self`。如果某個變體沒有該方法，或它們彼此不同，編譯器會指出是哪一個。`none` 沒有方法，所以 `Circle | none` 要先收窄。
+
 ## `none` 與 `T?`
 
 `none` 是表示「沒有值」的字面值。其他語言使用 `Option<T>` 或 `null` 的地方，Nabi 使用和型別 `T | none`，簡寫為 `T?`。沒有 `Some(..)` 包裝，值直接原樣回傳即可。

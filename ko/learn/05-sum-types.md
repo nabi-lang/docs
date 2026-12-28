@@ -47,6 +47,31 @@ println(f"{half(7)} {half(1.5)}");
 3.5 0.75
 ```
 
+### 모든 변형이 가진 메서드
+
+모든 변형에 같은 메서드가 있으면 합 타입 값에서 바로 호출합니다. 값이 지금 담고 있는 변형의 메서드가 실행되며, 가지마다 그 메서드를 부르는 `match`와 같습니다.
+
+```nabi
+struct Circle { r: f64; }
+struct Square { side: f64; }
+impl Circle { fn area(self) -> f64 { 3.0 * self.r * self.r } }
+impl Square { fn area(self) -> f64 { self.side * self.side } }
+
+fn show(shape: Circle | Square) {
+    println(f"area {shape.area()}");
+}
+
+show(Circle { r: 2.0 });
+show(Square { side: 3.0 });
+```
+
+```output
+area 12
+area 9
+```
+
+메서드들은 인자 타입과 반환 타입이 같아야 하고, `ref self`를 받는 것이 없어야 합니다. 어떤 변형에 메서드가 없거나 서로 다르면 컴파일러가 어느 것인지 알려 줍니다. `none`에는 메서드가 없으므로 `Circle | none`은 먼저 좁힙니다.
+
 ## `none`과 `T?`
 
 `none`은 "값 없음"을 나타내는 리터럴입니다. 다른 언어에서 `Option<T>`나 `null`을 쓰는 자리에 Nabi는 합 타입 `T | none`을 쓰고, 줄여서 `T?`로 적습니다. `Some(..)` 같은 감싸개가 없으므로 값을 그대로 반환하면 됩니다.
