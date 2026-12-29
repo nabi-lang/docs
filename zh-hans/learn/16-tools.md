@@ -133,6 +133,45 @@ test result: ok. 1 passed; 0 failed; 1 ignored; 0 diverged; 0 filtered out; fini
 
 `-C codegen-backend-mix=llvm` 是用来测试代码生成器本身的选项：程序中约一半的代码生成单元由 LLVM 编译，其余由 nabic 自己的代码生成器编译，因此在同一个程序里，调用、栈展开和 GC 根都会在两者之间穿行。`nabi test -C codegen-backend-mix=llvm` 从这样的构建运行测试。
 
+### 带参数的测试
+
+测试可以带参数。这时 `nabi test` 会为参数类型生成 100 组输入来运行它，其中经常包含较小的数和取值范围的两端。请写出对任何输入都必须成立的性质，而不是某一个预期结果。下面的 `largest` 只在列表全是负数时出错：
+
+```nabi norun
+#[test]
+fn largest_is_in_the_list(xs: List<i64>) {
+    if !xs.is_empty() { assert(xs.contains(largest(xs))); }
+}
+```
+
+```text
+thread 'main' panicked at src/main.nabi:26:25:
+assertion failed
+input 18 of 100 failed; the smallest found that fails the same way:
+    xs = [-1]
+run it again: nabi test largest_is_in_the_list --seed=7
+```
+
+某个输入失败时，`nabi test` 会寻找以同样方式失败的更小输入并打印出来，同时给出能再次生成相同输入的 `--seed`。`--runs=N` 改变每个测试得到的输入数量。
+
+整数、浮点数、`bool`、`char`、`str`、列表、集合、字典、数组、元组和 `T | none` 会自动生成。对于自己的类型，可以派生 `Generate`；如果并非每个值都有效，就自己实现它：
+
+```nabi norun
+use std::test::{Gen, Generate};
+
+#[derive(Generate, Debug)]
+struct Point { x: i32; y: i32; }
+
+#[derive(Debug)]
+struct Percent { n: i64; }
+
+impl Generate for Percent {
+    fn generate(ref g: Gen) -> Percent { Percent { n: g.range(0..=100) } }
+}
+```
+
+该类型还需要 `Debug` 才能打印。
+
 ### 文档测试
 
 在库中，`nabi test` 还会运行文档中的代码示例：`///` 和 `//!` 注释以及 `README.md` 中的每个 ```` ```nabi ```` 块，都会构建成一个使用该库的小程序并运行。库的公开项可以直接按名字使用，就像写了 `use mathx::*;` 一样。示例无法再编译，或者其中的 `assert` 失败，都会让测试运行失败，所以文档始终保持正确。
@@ -197,6 +236,36 @@ println(f"{s.collections} collections, longest pause {s.pause_max_ns / 1000} us"
 ```
 
 `bare::gc::collect()` 运行一次完整回收，并在整个过程中让所有线程停下：在帧之间调用它来“清理”只会让每一帧变得更长。要让停顿不落在帧内，请使用 `collect_young`、停顿目标、`no_collect` 和 arena（[第 25 章](25-gc-pauses.html)）。
+
+## 查看是什么在使用内存：`nabi run --heap-profile`
+
+`nabi run --heap-profile` 运行程序，然后报告堆接近最大时的样子：哪些类型占用内存、是什么让它们保持存活，以及是哪些行分配的。下面的程序保留了它加载的每一个订单：
+
+```text
+$ nabi run --heap-profile
+20000 orders, the last 19999
+
+heap after 0.046 s, near its largest: 3.1 MiB in 45,916 objects
+
+what uses the memory
+       bytes      %     objects  type
+     1.4 MiB  45.9%      15,305  [str]
+   717.4 KiB  23.0%      15,305  str
+   717.4 KiB  23.0%      15,304  List<str>
+   256.0 KiB   8.2%           1  [Order]
+
+what keeps it alive (freed if this let go)
+       bytes      %  owner
+     3.1 MiB  100.0%  local variables of main
+
+how the largest types are reached
+  [str], 1.4 MiB
+     1.4 MiB  local variables of main -> List<Order> -> [Order] .tags -> List<str> -> [str]
+```
+
+`[Order]` 是列表的缓冲区，`str` 是文本本身。第二张表说明该改什么：一旦该变量放手，这些内存就会被释放。
+
+服务器不会结束，所以用 `nabi build --heap-profile` 构建，并带上 `NABIR_HEAP_PROFILE=app.heap` 启动。堆每增长约五分之一，它就重写该文件，`nabi inspect app.heap` 打印报告。程序也可以用 `bare::gc::heap_profile()` 在自己选择的时刻保存堆。分配的行号在 x86_64 和 arm64 上可用，在 WebAssembly 上不可用。
 
 ## 其他目标
 

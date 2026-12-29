@@ -133,6 +133,45 @@ test result: ok. 1 passed; 0 failed; 1 ignored; 0 diverged; 0 filtered out; fini
 
 `-C codegen-backend-mix=llvm`은 코드 생성기 자체를 시험하는 옵션입니다. 프로그램의 codegen unit 절반쯤을 LLVM이, 나머지를 nabic 자체 코드 생성기가 컴파일하므로, 한 프로그램 안에서 호출과 언와인딩, GC 루트가 두 코드 생성기 사이를 오갑니다. `nabi test -C codegen-backend-mix=llvm`은 이렇게 빌드한 테스트를 실행합니다.
 
+### 매개변수를 받는 테스트
+
+테스트는 매개변수를 받을 수 있습니다. 그러면 `nabi test`가 그 타입에 맞는 입력을 100개 만들어 테스트를 돌립니다. 작은 수와 범위의 양 끝 값이 자주 섞여 나옵니다. 정해진 결과 하나가 아니라, 어떤 입력에서든 참이어야 하는 것을 적습니다. 아래의 `largest`는 음수만 있는 리스트에서만 틀립니다.
+
+```nabi norun
+#[test]
+fn largest_is_in_the_list(xs: List<i64>) {
+    if !xs.is_empty() { assert(xs.contains(largest(xs))); }
+}
+```
+
+```text
+thread 'main' panicked at src/main.nabi:26:25:
+assertion failed
+input 18 of 100 failed; the smallest found that fails the same way:
+    xs = [-1]
+run it again: nabi test largest_is_in_the_list --seed=7
+```
+
+실패하는 입력이 나오면 `nabi test`는 똑같이 실패하는 더 작은 입력을 찾아 보여 주고, 같은 입력을 다시 만드는 `--seed`도 알려 줍니다. 테스트마다 만드는 입력의 수는 `--runs=N`으로 바꿉니다.
+
+정수, 부동소수, `bool`, `char`, `str`, 리스트, 집합, 딕셔너리, 배열, 튜플, `T | none`은 저절로 만들어집니다. 직접 만든 타입에는 `Generate`를 derive하고, 모든 값이 올바르지는 않은 타입이면 직접 구현합니다.
+
+```nabi norun
+use std::test::{Gen, Generate};
+
+#[derive(Generate, Debug)]
+struct Point { x: i32; y: i32; }
+
+#[derive(Debug)]
+struct Percent { n: i64; }
+
+impl Generate for Percent {
+    fn generate(ref g: Gen) -> Percent { Percent { n: g.range(0..=100) } }
+}
+```
+
+출력할 수 있도록 `Debug`도 필요합니다.
+
 ### 문서 테스트
 
 라이브러리에서는 `nabi test`가 문서 속 코드 예제도 실행합니다. `///`, `//!` 주석과 `README.md`의 ```` ```nabi ```` 블록마다, 라이브러리를 쓰는 작은 프로그램으로 빌드해 실행합니다. `use mathx::*;`를 쓴 것처럼 라이브러리의 공개 아이템을 이름만으로 쓸 수 있습니다. 더는 컴파일되지 않거나 `assert`가 실패하는 예제는 테스트 실행을 실패시키므로 문서가 늘 맞게 유지됩니다.
@@ -197,6 +236,36 @@ println(f"{s.collections} collections, longest pause {s.pause_max_ns / 1000} us"
 ```
 
 `bare::gc::collect()`는 full 수집을 하고 그동안 모든 스레드를 멈춥니다. 프레임 사이에 "정리"하려고 부르면 프레임마다 더 길어집니다. 일시 정지를 프레임 밖에 두려면 `collect_young`, 일시 정지 목표, `no_collect`, arena를 씁니다([25장](25-gc-pauses.html)).
+
+## 무엇이 메모리를 쓰는지 보기: `nabi run --heap-profile`
+
+`nabi run --heap-profile`은 프로그램을 실행한 뒤, 힙이 가장 컸을 무렵의 모습을 알려 줍니다. 어떤 타입이 메모리를 가졌는지, 무엇이 그것을 붙잡고 있었는지, 어느 줄이 할당했는지가 나옵니다. 아래 프로그램은 불러온 주문을 모두 가지고 있습니다.
+
+```text
+$ nabi run --heap-profile
+20000 orders, the last 19999
+
+heap after 0.046 s, near its largest: 3.1 MiB in 45,916 objects
+
+what uses the memory
+       bytes      %     objects  type
+     1.4 MiB  45.9%      15,305  [str]
+   717.4 KiB  23.0%      15,305  str
+   717.4 KiB  23.0%      15,304  List<str>
+   256.0 KiB   8.2%           1  [Order]
+
+what keeps it alive (freed if this let go)
+       bytes      %  owner
+     3.1 MiB  100.0%  local variables of main
+
+how the largest types are reached
+  [str], 1.4 MiB
+     1.4 MiB  local variables of main -> List<Order> -> [Order] .tags -> List<str> -> [str]
+```
+
+`[Order]`는 리스트의 버퍼이고 `str`은 글자 자체입니다. 무엇을 고칠지는 두 번째 표가 알려 줍니다. 그 변수가 놓아 주면 해제되는 메모리입니다.
+
+서버는 끝나지 않으므로 `nabi build --heap-profile`로 빌드하고 `NABIR_HEAP_PROFILE=app.heap`을 주어 시작합니다. 힙이 약 5분의 1 커질 때마다 그 파일을 다시 쓰고, `nabi inspect app.heap`이 보고서를 출력합니다. 프로그램이 원하는 순간의 힙은 `bare::gc::heap_profile()`로 저장할 수 있습니다. 할당한 줄은 x86_64와 arm64에서 알 수 있고 WebAssembly에서는 알 수 없습니다.
 
 ## 다른 타깃
 

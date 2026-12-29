@@ -47,6 +47,31 @@ println(f"{half(7)} {half(1.5)}");
 3.5 0.75
 ```
 
+### A method every variant has
+
+When every variant has the same method, call it on the sum value directly. The method of the variant the value holds runs, just as in a `match` that calls it in each arm.
+
+```nabi
+struct Circle { r: f64; }
+struct Square { side: f64; }
+impl Circle { fn area(self) -> f64 { 3.0 * self.r * self.r } }
+impl Square { fn area(self) -> f64 { self.side * self.side } }
+
+fn show(shape: Circle | Square) {
+    println(f"area {shape.area()}");
+}
+
+show(Circle { r: 2.0 });
+show(Square { side: 3.0 });
+```
+
+```output
+area 12
+area 9
+```
+
+The methods must take the same argument types and return the same type, and none may take `ref self`. If one variant lacks the method or they differ, the compiler says which. `none` has no methods, so narrow `Circle | none` first.
+
 ## `none` and `T?`
 
 `none` is the literal for "no value". Where other languages use `Option<T>` or `null`, Nabi uses the sum type `T | none`, written `T?` for short. There is no `Some(..)` wrapper, so you return the value as is.
