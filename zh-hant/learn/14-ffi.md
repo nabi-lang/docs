@@ -222,11 +222,11 @@ cannot grow a list while it is pinned (C may hold its address): call `xs.reserve
 
 原始指標來自 `bare` 層：
 
-| 型別 | 對應的 C | null |
-|------|--------|------|
-| `Ptr<T>`      | `T*`        | 否（null 以 `none` 表示） |
-| `ConstPtr<T>` | `const T*`  | 否 |
-| `CPtr<T>`     | `T*`        | 是 |
+| 型別          | 對應的 C   | null                      |
+| ------------- | ---------- | ------------------------- |
+| `Ptr<T>`      | `T*`       | 否（null 以 `none` 表示） |
+| `ConstPtr<T>` | `const T*` | 否                        |
+| `CPtr<T>`     | `T*`       | 是                        |
 
 基本操作是透過指標進行的 `read()` / `write()`、`add(n)`（前進 n 個元素）和 `cast::<U>()`。來自 C 堆積的記憶體由 `bare::alloc` 取得，並由你自己歸還。GC 不管理這塊記憶體，所以忘了 `dealloc` 就會洩漏。
 

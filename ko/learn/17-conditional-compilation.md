@@ -6,15 +6,15 @@
 
 조건은 플래그, `key = "value"` 쌍, 또는 이것을 `all(..)`, `any(..)`, `not(..)`로 묶은 것입니다.
 
-| 조건                            | 참일 때                                                |
-|---------------------------------|--------------------------------------------------------|
-| `target_os = "linux"`           | Linux용으로 빌드할 때(`"macos"`, `"windows"`, `"wasi"`, 브라우저는 `"unknown"`, ..) |
-| `target_arch = "aarch64"`       | 그 CPU용으로 빌드할 때(`"x86_64"`, ..)                 |
-| `target_family = "unix"`        | Unix 계열 타깃(`"windows"`, `"wasm"`)                  |
-| `target_pointer_width = "64"`   | 64비트 타깃                                            |
-| `feature = "tls"`               | 패키지의 feature `tls`가 켜져 있을 때([18장](18-features-and-publishing.html)) |
-| `debug_assertions`              | `-O0`으로 빌드할 때(`nabi run`의 기본값)              |
-| `test`                          | `nabi test`용으로 빌드할 때                             |
+| 조건                          | 참일 때                                                                             |
+| ----------------------------- | ----------------------------------------------------------------------------------- |
+| `target_os = "linux"`         | Linux용으로 빌드할 때(`"macos"`, `"windows"`, `"wasi"`, 브라우저는 `"unknown"`, ..) |
+| `target_arch = "aarch64"`     | 그 CPU용으로 빌드할 때(`"x86_64"`, ..)                                              |
+| `target_family = "unix"`      | Unix 계열 타깃(`"windows"`, `"wasm"`)                                               |
+| `target_pointer_width = "64"` | 64비트 타깃                                                                         |
+| `feature = "tls"`             | 패키지의 feature `tls`가 켜져 있을 때([18장](18-features-and-publishing.html))      |
+| `debug_assertions`            | `-O0`으로 빌드할 때(`nabi run`의 기본값)                                            |
+| `test`                        | `nabi test`용으로 빌드할 때                                                         |
 
 `target_*`는 `--target`을 따릅니다. 그래서 교차 빌드에서는 호스트가 아니라 타깃의 값을 봅니다.
 

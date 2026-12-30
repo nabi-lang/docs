@@ -13,11 +13,11 @@
 
 ## 各页内容
 
-| 页面 | 内容 |
-|------|----------------|
-| [发布一个包](01-publishing.html) | 包需要什么、`nabi login`、`nabi publish`、名称与所有者、注册表生成的文档、`nabi yank` |
-| [可信发布](02-trusted-publishing.html) | 不存储令牌，从 GitHub Actions 发布 |
-| [保持 API 稳定](03-stable-api.html) | `#[deprecated]`、`#[non_exhaustive]` 和 `#[sealed]` |
-| [安全公告](04-security-advisories.html) | `nabi audit`、阅读公告、报告漏洞 |
+| 页面                                    | 内容                                                                                  |
+| --------------------------------------- | ------------------------------------------------------------------------------------- |
+| [发布一个包](01-publishing.html)        | 包需要什么、`nabi login`、`nabi publish`、名称与所有者、注册表生成的文档、`nabi yank` |
+| [可信发布](02-trusted-publishing.html)  | 不存储令牌，从 GitHub Actions 发布                                                    |
+| [保持 API 稳定](03-stable-api.html)     | `#[deprecated]`、`#[non_exhaustive]` 和 `#[sealed]`                                   |
+| [安全公告](04-security-advisories.html) | `nabi audit`、阅读公告、报告漏洞                                                      |
 
 注册表自己的规则在注册表上：[使用政策](https://packages.nabi-lang.org/policy)、[使用条款](https://packages.nabi-lang.org/terms)和[隐私声明](https://packages.nabi-lang.org/privacy)。

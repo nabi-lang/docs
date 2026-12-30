@@ -6,15 +6,15 @@
 
 条件是一个标志、一个 `key = "value"` 对，或者用 `all(..)`、`any(..)` 和 `not(..)` 组合起来的它们。
 
-| 条件                       | 为真的情况                                              |
-|---------------------------------|--------------------------------------------------------|
-| `target_os = "linux"`           | 为 Linux 构建（`"macos"`、`"windows"`、`"wasi"`，浏览器为 `"unknown"` 等） |
-| `target_arch = "aarch64"`       | 为该 CPU 构建（`"x86_64"` 等）                 |
-| `target_family = "unix"`        | 类 Unix 目标（`"windows"`、`"wasm"`）              |
-| `target_pointer_width = "64"`   | 64 位目标                                         |
-| `feature = "tls"`               | 启用了包的特性 `tls`（[第 18 章](18-features-and-publishing.html)） |
-| `debug_assertions`              | 以 `-O0` 构建（`nabi run` 的默认值）          |
-| `test`                          | 为 `nabi test` 构建                                |
+| 条件                          | 为真的情况                                                                 |
+| ----------------------------- | -------------------------------------------------------------------------- |
+| `target_os = "linux"`         | 为 Linux 构建（`"macos"`、`"windows"`、`"wasi"`，浏览器为 `"unknown"` 等） |
+| `target_arch = "aarch64"`     | 为该 CPU 构建（`"x86_64"` 等）                                             |
+| `target_family = "unix"`      | 类 Unix 目标（`"windows"`、`"wasm"`）                                      |
+| `target_pointer_width = "64"` | 64 位目标                                                                  |
+| `feature = "tls"`             | 启用了包的特性 `tls`（[第 18 章](18-features-and-publishing.html)）        |
+| `debug_assertions`            | 以 `-O0` 构建（`nabi run` 的默认值）                                       |
+| `test`                        | 为 `nabi test` 构建                                                        |
 
 `target_*` 跟随 `--target`，所以交叉构建看到的是目标的值，而不是主机的值。
 

@@ -313,69 +313,69 @@ ababab
 
 ## Python 관용구를 Nabi로
 
-| Python | Nabi |
-|---|---|
-| `print(x)` / `print(x, end="")` | `println(x)` / `print(x)` |
-| `print(a, b, sep=", ")` | `println(a, b, sep: ", ")` |
-| `f"{x!r}"` | `f"{x:?}"` |
-| `a and b`, `a or b`, `not a` | `a && b`, `a \|\| b`, `!a` |
-| `x not in xs` | `x !in xs` |
-| `x is None`, `x is not None` | `x == none`, `x != none` |
-| `None`, `True`, `False` | `none`, `true`, `false` |
-| `a if c else b` | `if c { a } else { b }` |
-| `elif` | `else if` |
-| `def f(x):` / `pass` | `fn f(x) { }` (빈 블록에는 `pass`가 필요 없습니다) |
-| `lambda x: x + 1` | `\|x\| x + 1` |
-| `if xs:` | `if !xs.is_empty()` |
-| `len(xs)`, `sorted(xs)`, `sum(xs)` | `xs.len()`, `xs.sorted()`, `xs.sum()` |
-| `min(a, b)`, `abs(x)`, `round(x)` | `a.min(b)`, `x.abs()`, `x.round()` |
-| `str(x)` | `x.to_str()` 또는 `f"{x}"` |
-| `int(s)`, `float(s)` | `try s.parse::<int>()`, `try s.parse::<f64>()` |
-| `", ".join(xs)` | `xs.join(", ")` |
-| `s * 3` | `s.repeat(3)` |
-| `[[0] * 3] * 2` (행을 공유) | `[[0; 3]; 2]` (행마다 복사본) |
-| `range(n)`, `range(a, b)` | `0..n`, `a..b` |
-| `for i, x in enumerate(xs)` | `for (i, x) in xs.enumerate()` |
-| `for k, v in d.items()` | `for (k, v) in d` |
-| `[f(x) for x in xs if c]` | `xs.filter(\|x\| c).map(\|x\| f(x)).to_list()` |
-| `sorted(xs, key=f, reverse=True)` | `xs.sorted_by_key(f)`, `xs.sorted(reverse: true)` |
-| `d.get(k, 0)`, `defaultdict(int)`와 `d[k] += 1` | `d[k, default: 0]`, `d[k, default: 0] += 1` |
-| `Counter(xs)`, `Counter(xs).most_common(n)` | `xs.counts()`, `xs.counts().most_common(n)` |
-| `print(f"{x=}")`, 값을 찍어 보는 디버깅 | `f"{x=}"`, `dbg(x)` |
-| `x ** 2`, `n // 2` | `x ** 2`, `n.div_floor(2)` |
-| `raise ValueError("m")` / `except E as e` | `throw "m"` / `catch e: E` |
-| `with open(p) as f:` | `using f = try File::open(p);` |
-| `assert x == 2, "m"` | `assert(x == 2, "m");` |
-| `self`를 쓰는 `class C:` | `struct C { .. }`와 `impl C { fn m(self) { .. } }` |
-| `C("h", 1)` | `C { host: "h", port: 1 }` |
-| `import m` / `from m import x` | `use m;` / `use m::x;` |
+| Python                                          | Nabi                                               |
+| ----------------------------------------------- | -------------------------------------------------- |
+| `print(x)` / `print(x, end="")`                 | `println(x)` / `print(x)`                          |
+| `print(a, b, sep=", ")`                         | `println(a, b, sep: ", ")`                         |
+| `f"{x!r}"`                                      | `f"{x:?}"`                                         |
+| `a and b`, `a or b`, `not a`                    | `a && b`, `a \|\| b`, `!a`                         |
+| `x not in xs`                                   | `x !in xs`                                         |
+| `x is None`, `x is not None`                    | `x == none`, `x != none`                           |
+| `None`, `True`, `False`                         | `none`, `true`, `false`                            |
+| `a if c else b`                                 | `if c { a } else { b }`                            |
+| `elif`                                          | `else if`                                          |
+| `def f(x):` / `pass`                            | `fn f(x) { }` (빈 블록에는 `pass`가 필요 없습니다) |
+| `lambda x: x + 1`                               | `\|x\| x + 1`                                      |
+| `if xs:`                                        | `if !xs.is_empty()`                                |
+| `len(xs)`, `sorted(xs)`, `sum(xs)`              | `xs.len()`, `xs.sorted()`, `xs.sum()`              |
+| `min(a, b)`, `abs(x)`, `round(x)`               | `a.min(b)`, `x.abs()`, `x.round()`                 |
+| `str(x)`                                        | `x.to_str()` 또는 `f"{x}"`                         |
+| `int(s)`, `float(s)`                            | `try s.parse::<int>()`, `try s.parse::<f64>()`     |
+| `", ".join(xs)`                                 | `xs.join(", ")`                                    |
+| `s * 3`                                         | `s.repeat(3)`                                      |
+| `[[0] * 3] * 2` (행을 공유)                     | `[[0; 3]; 2]` (행마다 복사본)                      |
+| `range(n)`, `range(a, b)`                       | `0..n`, `a..b`                                     |
+| `for i, x in enumerate(xs)`                     | `for (i, x) in xs.enumerate()`                     |
+| `for k, v in d.items()`                         | `for (k, v) in d`                                  |
+| `[f(x) for x in xs if c]`                       | `xs.filter(\|x\| c).map(\|x\| f(x)).to_list()`     |
+| `sorted(xs, key=f, reverse=True)`               | `xs.sorted_by_key(f)`, `xs.sorted(reverse: true)`  |
+| `d.get(k, 0)`, `defaultdict(int)`와 `d[k] += 1` | `d[k, default: 0]`, `d[k, default: 0] += 1`        |
+| `Counter(xs)`, `Counter(xs).most_common(n)`     | `xs.counts()`, `xs.counts().most_common(n)`        |
+| `print(f"{x=}")`, 값을 찍어 보는 디버깅         | `f"{x=}"`, `dbg(x)`                                |
+| `x ** 2`, `n // 2`                              | `x ** 2`, `n.div_floor(2)`                         |
+| `raise ValueError("m")` / `except E as e`       | `throw "m"` / `catch e: E`                         |
+| `with open(p) as f:`                            | `using f = try File::open(p);`                     |
+| `assert x == 2, "m"`                            | `assert(x == 2, "m");`                             |
+| `self`를 쓰는 `class C:`                        | `struct C { .. }`와 `impl C { fn m(self) { .. } }` |
+| `C("h", 1)`                                     | `C { host: "h", port: 1 }`                         |
+| `import m` / `from m import x`                  | `use m;` / `use m::x;`                             |
 
 ## Python 모듈을 Nabi에서
 
-| Python | Nabi |
-|---|---|
-| `math` | 숫자의 메서드(`x.sqrt()`, `x.sin()`, `x.floor()`, `x.is_close(y)`, `a.gcd(b)`)와 `f64::PI`, 그리고 `num::fsum`, `num::comb`, `num::perm` |
-| `os`, `sys` | `std::env`(`env::args()`, `env::var(..)`), `std::process`(`process::exit(..)`, `process::id()`) |
-| `os.path`, `pathlib` | `std::path::Path`(`Path::new("a") / "b"`), `std::fs` |
-| `open`, `shutil` | `std::fs`(`fs::read_to_str`, `fs::write`, `File::open`) |
-| `subprocess` | `std::process`(출력이 필요하면 `process::run("git", ["status"])`, 파이프는 `Command`) |
-| `glob` | `fs::glob("*.txt")` |
-| `random` | `std::random`(`random::range(1..7)`, `random::choice(xs)`, `random::shuffle(xs)`. 시드를 준 `Rng`는 `Xoshiro256PlusPlus::seed(42)`이며 `normal`, `gamma`, `poisson`, `weighted` 등이 있음) |
-| `cmath`, `complex` | `Complex`와 `i` 접미사: `3.0 + 4.0i` |
-| `numpy.linspace`, `numpy.arange` | `num::linspace(0.0, 1.0, 5)`, `num::arange(0.0, 1.0, 0.25)`. n차원 데이터는 `Array`([21장](21-arrays-and-numerics.html)) |
-| `numpy` 집계(`a.sum(axis=0)`, `np.nanmax`, `np.where`, `np.allclose`) | `a.sum_along(0)`, `a.nanmax()`, `array::where(m, a, b)`, `a.all_close(b)` |
-| `numpy.linalg`, `scipy.sparse`, `scipy.stats`, `scipy.signal`, `scipy.optimize`, `pandas`, `matplotlib` | 패키지 `linalg`, `sparse`, `stats`, `signal`, `optimize`, `table`, `plot` 등([22장](22-science.html)) |
-| `time` | `core::time`(`Instant::now()`, `Duration`) |
-| `datetime`, `zoneinfo` | `std::time`(`try Date::new(2024, 1, 31)`, `DateTime`, `Zoned::now(TimeZone::local())`, `try TimeZone::get("Europe/Paris")`, `d.format("%Y-%m-%d")`, `try Date::parse_with(..)`) |
-| `threading` | `std::thread`(`thread::spawn(..)`, `join`) |
-| `asyncio` | 언어에 들어 있는 `async fn`과 `await` |
-| `collections` | 기본으로 있는 `Dict`, `Set`, `Deque`, `BinaryHeap`. `Counter`는 `xs.counts()`와 `most_common(n)`, `defaultdict`는 `d[k, default: v]` |
-| `sortedcontainers` | `core::collections`의 `SortedDict`, `SortedSet` |
-| `itertools`, `functools` | 반복자 메서드: `zip`, `chain`, `windows`, `chunks`, `pairwise`, `combinations`, `permutations`, `group_by`, `fold`, `reduce`, `scan` |
-| `json` | `json` 패키지: `nabi add json` |
-| `input()` | `try io::input("prompt")` |
-| `unittest`, `pytest` | `#[test]` 함수와 `nabi test` |
-| `black`, `ruff` | `nabi fmt`, `nabi lint` |
-| `pip`, `venv` | `nabi add`, `nabi env` |
+| Python                                                                                                  | Nabi                                                                                                                                                                                       |
+| ------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `math`                                                                                                  | 숫자의 메서드(`x.sqrt()`, `x.sin()`, `x.floor()`, `x.is_close(y)`, `a.gcd(b)`)와 `f64::PI`, 그리고 `num::fsum`, `num::comb`, `num::perm`                                                   |
+| `os`, `sys`                                                                                             | `std::env`(`env::args()`, `env::var(..)`), `std::process`(`process::exit(..)`, `process::id()`)                                                                                            |
+| `os.path`, `pathlib`                                                                                    | `std::path::Path`(`Path::new("a") / "b"`), `std::fs`                                                                                                                                       |
+| `open`, `shutil`                                                                                        | `std::fs`(`fs::read_to_str`, `fs::write`, `File::open`)                                                                                                                                    |
+| `subprocess`                                                                                            | `std::process`(출력이 필요하면 `process::run("git", ["status"])`, 파이프는 `Command`)                                                                                                      |
+| `glob`                                                                                                  | `fs::glob("*.txt")`                                                                                                                                                                        |
+| `random`                                                                                                | `std::random`(`random::range(1..7)`, `random::choice(xs)`, `random::shuffle(xs)`. 시드를 준 `Rng`는 `Xoshiro256PlusPlus::seed(42)`이며 `normal`, `gamma`, `poisson`, `weighted` 등이 있음) |
+| `cmath`, `complex`                                                                                      | `Complex`와 `i` 접미사: `3.0 + 4.0i`                                                                                                                                                       |
+| `numpy.linspace`, `numpy.arange`                                                                        | `num::linspace(0.0, 1.0, 5)`, `num::arange(0.0, 1.0, 0.25)`. n차원 데이터는 `Array`([21장](21-arrays-and-numerics.html))                                                                   |
+| `numpy` 집계(`a.sum(axis=0)`, `np.nanmax`, `np.where`, `np.allclose`)                                   | `a.sum_along(0)`, `a.nanmax()`, `array::where(m, a, b)`, `a.all_close(b)`                                                                                                                  |
+| `numpy.linalg`, `scipy.sparse`, `scipy.stats`, `scipy.signal`, `scipy.optimize`, `pandas`, `matplotlib` | 패키지 `linalg`, `sparse`, `stats`, `signal`, `optimize`, `table`, `plot` 등([22장](22-science.html))                                                                                      |
+| `time`                                                                                                  | `core::time`(`Instant::now()`, `Duration`)                                                                                                                                                 |
+| `datetime`, `zoneinfo`                                                                                  | `std::time`(`try Date::new(2024, 1, 31)`, `DateTime`, `Zoned::now(TimeZone::local())`, `try TimeZone::get("Europe/Paris")`, `d.format("%Y-%m-%d")`, `try Date::parse_with(..)`)            |
+| `threading`                                                                                             | `std::thread`(`thread::spawn(..)`, `join`)                                                                                                                                                 |
+| `asyncio`                                                                                               | 언어에 들어 있는 `async fn`과 `await`                                                                                                                                                      |
+| `collections`                                                                                           | 기본으로 있는 `Dict`, `Set`, `Deque`, `BinaryHeap`. `Counter`는 `xs.counts()`와 `most_common(n)`, `defaultdict`는 `d[k, default: v]`                                                       |
+| `sortedcontainers`                                                                                      | `core::collections`의 `SortedDict`, `SortedSet`                                                                                                                                            |
+| `itertools`, `functools`                                                                                | 반복자 메서드: `zip`, `chain`, `windows`, `chunks`, `pairwise`, `combinations`, `permutations`, `group_by`, `fold`, `reduce`, `scan`                                                       |
+| `json`                                                                                                  | `json` 패키지: `nabi add json`                                                                                                                                                             |
+| `input()`                                                                                               | `try io::input("prompt")`                                                                                                                                                                  |
+| `unittest`, `pytest`                                                                                    | `#[test]` 함수와 `nabi test`                                                                                                                                                               |
+| `black`, `ruff`                                                                                         | `nabi fmt`, `nabi lint`                                                                                                                                                                    |
+| `pip`, `venv`                                                                                           | `nabi add`, `nabi env`                                                                                                                                                                     |
 
 `re`는 공식 패키지 `regex`입니다(`nabi add regex`). `logging`과 `argparse`에 해당하는 것은 아직 없으며, `log`와 `cli` 패키지로 계획되어 있습니다.

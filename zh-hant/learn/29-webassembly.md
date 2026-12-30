@@ -2,11 +2,11 @@
 
 Nabi 可以為三個目標建置 WebAssembly。其中兩個在瀏覽器之外、在 wasmtime 這類 WASI 執行環境中執行；WASI 是這類執行環境提供給模組的系統介面，涵蓋檔案、時鐘、通訊端等。第三個透過工具鏈附帶的小型 JavaScript 宿主，在瀏覽器或 Node.js 中執行。
 
-| 目標 | 建置結果 | 執行環境 |
-|---|---|---|
-| `wasm32-wasip2` | 具備通訊端的 WASI preview 2 元件 | wasmtime 及其他元件執行環境 |
-| `wasm32-wasip1-threads` | 具備執行緒的 WASI preview 1 模組 | wasmtime 46 及更早版本、WAMR 的 iwasm、wasmer |
-| `wasm32-unknown-unknown` | 給 JavaScript 宿主使用的模組 | 透過 `nabi.mjs` 在瀏覽器與 Node.js 中執行 |
+| 目標                     | 建置結果                         | 執行環境                                      |
+| ------------------------ | -------------------------------- | --------------------------------------------- |
+| `wasm32-wasip2`          | 具備通訊端的 WASI preview 2 元件 | wasmtime 及其他元件執行環境                   |
+| `wasm32-wasip1-threads`  | 具備執行緒的 WASI preview 1 模組 | wasmtime 46 及更早版本、WAMR 的 iwasm、wasmer |
+| `wasm32-unknown-unknown` | 給 JavaScript 宿主使用的模組     | 透過 `nabi.mjs` 在瀏覽器與 Node.js 中執行     |
 
 沒有哪個目標樣樣俱全：WASI 通訊端只有元件才有，WASI 執行緒只有 preview 1 模組才有，所以伺服器程式要依需求選擇。工具鏈附有這三個目標的 C 函式庫與執行環境，所以建置不需要其他東西；執行則需要對應的執行環境。
 
@@ -284,14 +284,14 @@ error[E0128]: `ffi::wit` builds a WebAssembly component: it needs `--target wasm
 
 使用檔案、通訊端、執行緒或行程的程式在每個目標上都能建置；目標做不到的事會在執行時以 `Unsupported` 失敗，所以程式可以檢查後繼續執行。
 
-| | `wasm32-wasip2` | `wasm32-wasip1-threads` | 瀏覽器 |
-|---|---|---|---|
-| 檔案 | 執行環境允許的部分 | 執行環境允許的部分 | 無 |
-| 通訊端 | 有（`std::net`），須經執行環境允許 | 僅宿主傳入的監聽器（`TcpListener::inherited()`） | 無；從 JavaScript 呼叫 `fetch` |
-| 執行緒 | 一個 | 有 | 一個 |
-| 行程 | 無 | 無 | 無 |
-| 環境變數 | 執行環境傳入的 | 執行環境傳入的 | `env` 給出的 |
-| 時區 | 獲准時使用宿主的 tz 資料庫 | 獲准時使用宿主的 tz 資料庫 | UTC 與固定偏移 |
+|          | `wasm32-wasip2`                    | `wasm32-wasip1-threads`                          | 瀏覽器                         |
+| -------- | ---------------------------------- | ------------------------------------------------ | ------------------------------ |
+| 檔案     | 執行環境允許的部分                 | 執行環境允許的部分                               | 無                             |
+| 通訊端   | 有（`std::net`），須經執行環境允許 | 僅宿主傳入的監聽器（`TcpListener::inherited()`） | 無；從 JavaScript 呼叫 `fetch` |
+| 執行緒   | 一個                               | 有                                               | 一個                           |
+| 行程     | 無                                 | 無                                               | 無                             |
+| 環境變數 | 執行環境傳入的                     | 執行環境傳入的                                   | `env` 給出的                   |
+| 時區     | 獲准時使用宿主的 tz 資料庫         | 獲准時使用宿主的 tz 資料庫                       | UTC 與固定偏移                 |
 
 只有一個執行緒時，`thread::spawn` 會 panic，`thread::Builder::spawn` 擲回 `Unsupported`；`par::map` 和非同步任務仍可使用，在那唯一的執行緒上執行。在 wasm 上 `Command` 一律擲回 `Unsupported`，也無法在執行時載入程式碼：外掛與熱重載只適用於原生目標。要為 wasm 建置不同的程式碼，請檢查 `target_family = "wasm"`，區分 WASI 與瀏覽器則檢查 `target_os = "wasi"` 和 `target_os = "unknown"`（[第 17 章](17-conditional-compilation.html)）。
 

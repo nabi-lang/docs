@@ -2,11 +2,11 @@
 
 Nabi 可以为三个目标构建 WebAssembly。其中两个在浏览器之外、在 wasmtime 这样的 WASI 运行时中运行；WASI 是这类运行时提供给模块的系统接口，涵盖文件、时钟、套接字等。第三个通过工具链自带的一个小型 JavaScript 宿主，在浏览器或 Node.js 中运行。
 
-| 目标 | 构建结果 | 运行环境 |
-|---|---|---|
-| `wasm32-wasip2` | 带套接字的 WASI preview 2 组件 | wasmtime 及其他组件运行时 |
-| `wasm32-wasip1-threads` | 带线程的 WASI preview 1 模块 | wasmtime 46 及更早版本、WAMR 的 iwasm、wasmer |
-| `wasm32-unknown-unknown` | 供 JavaScript 宿主使用的模块 | 通过 `nabi.mjs` 在浏览器和 Node.js 中运行 |
+| 目标                     | 构建结果                       | 运行环境                                      |
+| ------------------------ | ------------------------------ | --------------------------------------------- |
+| `wasm32-wasip2`          | 带套接字的 WASI preview 2 组件 | wasmtime 及其他组件运行时                     |
+| `wasm32-wasip1-threads`  | 带线程的 WASI preview 1 模块   | wasmtime 46 及更早版本、WAMR 的 iwasm、wasmer |
+| `wasm32-unknown-unknown` | 供 JavaScript 宿主使用的模块   | 通过 `nabi.mjs` 在浏览器和 Node.js 中运行     |
 
 没有哪个目标样样都有：WASI 套接字只有组件才有，WASI 线程只有 preview 1 模块才有，所以服务器程序要按需选择。工具链带有这三个目标的 C 库和运行时，所以构建不需要别的东西；运行则需要相应的运行时。
 
@@ -284,14 +284,14 @@ error[E0128]: `ffi::wit` builds a WebAssembly component: it needs `--target wasm
 
 使用文件、套接字、线程或进程的程序在每个目标上都能构建；目标做不到的事在运行时以 `Unsupported` 失败，所以程序可以检查后继续运行。
 
-| | `wasm32-wasip2` | `wasm32-wasip1-threads` | 浏览器 |
-|---|---|---|---|
-| 文件 | 运行时允许的部分 | 运行时允许的部分 | 无 |
-| 套接字 | 有（`std::net`），需运行时允许 | 仅宿主传入的监听器（`TcpListener::inherited()`） | 无；从 JavaScript 调用 `fetch` |
-| 线程 | 一个 | 有 | 一个 |
-| 进程 | 无 | 无 | 无 |
-| 环境变量 | 运行时传入的 | 运行时传入的 | `env` 给出的 |
-| 时区 | 获准时使用宿主的 tz 数据库 | 获准时使用宿主的 tz 数据库 | UTC 和固定偏移 |
+|          | `wasm32-wasip2`                | `wasm32-wasip1-threads`                          | 浏览器                         |
+| -------- | ------------------------------ | ------------------------------------------------ | ------------------------------ |
+| 文件     | 运行时允许的部分               | 运行时允许的部分                                 | 无                             |
+| 套接字   | 有（`std::net`），需运行时允许 | 仅宿主传入的监听器（`TcpListener::inherited()`） | 无；从 JavaScript 调用 `fetch` |
+| 线程     | 一个                           | 有                                               | 一个                           |
+| 进程     | 无                             | 无                                               | 无                             |
+| 环境变量 | 运行时传入的                   | 运行时传入的                                     | `env` 给出的                   |
+| 时区     | 获准时使用宿主的 tz 数据库     | 获准时使用宿主的 tz 数据库                       | UTC 和固定偏移                 |
 
 只有一个线程时，`thread::spawn` 会 panic，`thread::Builder::spawn` 抛出 `Unsupported`；`par::map` 和异步任务仍然可用，在那唯一的线程上运行。在 wasm 上 `Command` 处处都抛出 `Unsupported`，也无法在运行时加载代码：插件和热重载只用于本机目标。要为 wasm 构建不同的代码，检查 `target_family = "wasm"`，区分 WASI 和浏览器则检查 `target_os = "wasi"` 和 `target_os = "unknown"`（[第 17 章](17-conditional-compilation.html)）。
 

@@ -33,13 +33,13 @@ println(f"{geom::dist::manhattan(geom::origin(), p)}");
 
 Only certain words can start a path.
 
-| Start    | Meaning                                                      |
-|----------|--------------------------------------------------------------|
-| `pkg::`  | From the root of the current package                         |
-| `sup::`  | From the parent module (`sup::sup::` to go further up)       |
-| `std::`, `core::`, `bare::` | The standard library's tiers |
-| `::std::` | The standard library even where a local `std` exists |
-| a name   | An item or child module of the current module, or a name brought in with `use` |
+| Start                       | Meaning                                                                        |
+| --------------------------- | ------------------------------------------------------------------------------ |
+| `pkg::`                     | From the root of the current package                                           |
+| `sup::`                     | From the parent module (`sup::sup::` to go further up)                         |
+| `std::`, `core::`, `bare::` | The standard library's tiers                                                   |
+| `::std::`                   | The standard library even where a local `std` exists                           |
+| a name                      | An item or child module of the current module, or a name brought in with `use` |
 
 Name lookup does not search parent modules automatically. That is why using `Point` inside `dist` requires bringing it in explicitly with `use sup::Point;`. Thanks to this, you can always tell from within a file where a name comes from.
 
@@ -122,12 +122,12 @@ Macros, derives, and meta attributes belong to the package that defines them. Yo
 
 By default, an item is visible only within its own module. To make it visible outside, add a visibility keyword.
 
-| Keyword    | Visible from                            |
-|------------|-----------------------------------------|
-| (none)     | The same module                         |
-| `pub(sub)` | The same module and its submodules      |
-| `pub(pkg)` | Anywhere in the same package            |
-| `pub`      | Other packages too                      |
+| Keyword    | Visible from                       |
+| ---------- | ---------------------------------- |
+| (none)     | The same module                    |
+| `pub(sub)` | The same module and its submodules |
+| `pub(pkg)` | Anywhere in the same package       |
+| `pub`      | Other packages too                 |
 
 Struct fields must also be made public individually. That is why `Point` above marks each field with `pub`, as in `pub x: f64`. If you use a private item from outside, the compiler tells you where to add `pub`.
 

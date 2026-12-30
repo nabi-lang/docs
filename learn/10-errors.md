@@ -104,11 +104,11 @@ If `f()` itself returns `T | none`, `try? f()` is the two-level `(T | none)?`: t
 
 To ignore an error on purpose, write `let _ = try? f();`. `try! e` turns an error into a panic; use it only when failing there would be a bug.
 
-| Form     | On error                              |
-|----------|---------------------------------------|
-| `try e`  | Nearest `catch`, or propagate         |
-| `try? e` | Discard the error and yield `none`    |
-| `try! e` | Panic (treated as a program bug)      |
+| Form     | On error                           |
+| -------- | ---------------------------------- |
+| `try e`  | Nearest `catch`, or propagate      |
+| `try? e` | Discard the error and yield `none` |
+| `try! e` | Panic (treated as a program bug)   |
 
 ```nabi
 fn save(n: i32) throws {

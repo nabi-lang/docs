@@ -222,11 +222,11 @@ cannot grow a list while it is pinned (C may hold its address): call `xs.reserve
 
 원시 포인터는 `bare` 계층에 있습니다.
 
-| 타입 | C 대응 | null |
-|------|--------|------|
-| `Ptr<T>`      | `T*`        | 담을 수 없음(null은 `none`으로 표현) |
-| `ConstPtr<T>` | `const T*`  | 담을 수 없음 |
-| `CPtr<T>`     | `T*`        | 담을 수 있음 |
+| 타입          | C 대응     | null                                 |
+| ------------- | ---------- | ------------------------------------ |
+| `Ptr<T>`      | `T*`       | 담을 수 없음(null은 `none`으로 표현) |
+| `ConstPtr<T>` | `const T*` | 담을 수 없음                         |
+| `CPtr<T>`     | `T*`       | 담을 수 있음                         |
 
 기본 연산은 포인터로 하는 `read()` / `write()`, `add(n)`(원소 n개만큼 전진), `cast::<U>()`입니다. C 힙의 메모리는 `bare::alloc`으로 받고 직접 돌려줍니다. 이 메모리는 GC가 관리하지 않으므로 `dealloc`을 잊으면 새어 나갑니다.
 

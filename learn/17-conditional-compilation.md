@@ -6,15 +6,15 @@ One source tree often has to build in several shapes: per operating system, debu
 
 A condition is a flag, a `key = "value"` pair, or a combination of them with `all(..)`, `any(..)` and `not(..)`.
 
-| Condition                       | True when                                              |
-|---------------------------------|--------------------------------------------------------|
-| `target_os = "linux"`           | Building for Linux (`"macos"`, `"windows"`, `"wasi"`, `"unknown"` for the browser, ..) |
-| `target_arch = "aarch64"`       | Building for that CPU (`"x86_64"`, ..)                 |
-| `target_family = "unix"`        | Unix-like targets (`"windows"`, `"wasm"`)              |
-| `target_pointer_width = "64"`   | 64-bit targets                                         |
-| `feature = "tls"`               | The package's feature `tls` is enabled ([chapter 18](18-features-and-publishing.html)) |
-| `debug_assertions`              | Building at `-O0` (the default for `nabi run`)          |
-| `test`                          | Building for `nabi test`                                |
+| Condition                     | True when                                                                              |
+| ----------------------------- | -------------------------------------------------------------------------------------- |
+| `target_os = "linux"`         | Building for Linux (`"macos"`, `"windows"`, `"wasi"`, `"unknown"` for the browser, ..) |
+| `target_arch = "aarch64"`     | Building for that CPU (`"x86_64"`, ..)                                                 |
+| `target_family = "unix"`      | Unix-like targets (`"windows"`, `"wasm"`)                                              |
+| `target_pointer_width = "64"` | 64-bit targets                                                                         |
+| `feature = "tls"`             | The package's feature `tls` is enabled ([chapter 18](18-features-and-publishing.html)) |
+| `debug_assertions`            | Building at `-O0` (the default for `nabi run`)                                         |
+| `test`                        | Building for `nabi test`                                                               |
 
 `target_*` follow `--target`, so a cross build sees the target's values, not the host's.
 

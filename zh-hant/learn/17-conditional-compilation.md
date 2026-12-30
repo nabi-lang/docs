@@ -6,15 +6,15 @@
 
 條件是一個旗標、一組 `key = "value"`，或是以 `all(..)`、`any(..)` 和 `not(..)` 組合起來的條件。
 
-| 條件                            | 何時為真                                               |
-|---------------------------------|--------------------------------------------------------|
-| `target_os = "linux"`           | 為 Linux 建置時（`"macos"`、`"windows"`、`"wasi"`，瀏覽器為 `"unknown"` 等） |
-| `target_arch = "aarch64"`       | 為該 CPU 建置時（`"x86_64"` 等）                       |
-| `target_family = "unix"`        | 類 Unix 目標（`"windows"`、`"wasm"`）                  |
-| `target_pointer_width = "64"`   | 64 位元目標                                            |
-| `feature = "tls"`               | 套件的功能特性 `tls` 已啟用（[第 18 章](18-features-and-publishing.html)） |
-| `debug_assertions`              | 以 `-O0` 建置時（`nabi run` 的預設值）                  |
-| `test`                          | 為 `nabi test` 建置時                                   |
+| 條件                          | 何時為真                                                                     |
+| ----------------------------- | ---------------------------------------------------------------------------- |
+| `target_os = "linux"`         | 為 Linux 建置時（`"macos"`、`"windows"`、`"wasi"`，瀏覽器為 `"unknown"` 等） |
+| `target_arch = "aarch64"`     | 為該 CPU 建置時（`"x86_64"` 等）                                             |
+| `target_family = "unix"`      | 類 Unix 目標（`"windows"`、`"wasm"`）                                        |
+| `target_pointer_width = "64"` | 64 位元目標                                                                  |
+| `feature = "tls"`             | 套件的功能特性 `tls` 已啟用（[第 18 章](18-features-and-publishing.html)）   |
+| `debug_assertions`            | 以 `-O0` 建置時（`nabi run` 的預設值）                                       |
+| `test`                        | 為 `nabi test` 建置時                                                        |
 
 `target_*` 依循 `--target`，所以交叉建置看到的是目標的值，而不是主機的值。
 

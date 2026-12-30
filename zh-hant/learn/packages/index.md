@@ -13,11 +13,11 @@
 
 ## 各頁內容
 
-| 頁面 | 涵蓋內容 |
-|------|----------------|
-| [發布一個套件](01-publishing.html) | 套件需要什麼、`nabi login`、`nabi publish`、名稱與擁有者、登錄庫產生的文件、`nabi yank` |
-| [受信任發布](02-trusted-publishing.html) | 不儲存權杖，從 GitHub Actions 發布 |
-| [保持 API 穩定](03-stable-api.html) | `#[deprecated]`、`#[non_exhaustive]` 和 `#[sealed]` |
-| [安全性公告](04-security-advisories.html) | `nabi audit`、閱讀公告、回報漏洞 |
+| 頁面                                      | 涵蓋內容                                                                                |
+| ----------------------------------------- | --------------------------------------------------------------------------------------- |
+| [發布一個套件](01-publishing.html)        | 套件需要什麼、`nabi login`、`nabi publish`、名稱與擁有者、登錄庫產生的文件、`nabi yank` |
+| [受信任發布](02-trusted-publishing.html)  | 不儲存權杖，從 GitHub Actions 發布                                                      |
+| [保持 API 穩定](03-stable-api.html)       | `#[deprecated]`、`#[non_exhaustive]` 和 `#[sealed]`                                     |
+| [安全性公告](04-security-advisories.html) | `nabi audit`、閱讀公告、回報漏洞                                                        |
 
 登錄庫本身的規則放在登錄庫上：[使用政策](https://packages.nabi-lang.org/policy)、[使用條款](https://packages.nabi-lang.org/terms)與[隱私權聲明](https://packages.nabi-lang.org/privacy)。

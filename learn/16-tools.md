@@ -542,21 +542,21 @@ boom 5
 error: the cell panicked; the session is unchanged
 ```
 
-| Command | What it does |
-|------|---------|
-| `expr?` | Print the `Debug` form instead of `Display` |
-| `:type expr` (`:t`) | Print the type without running it |
-| `:doc name` | Print the signature and doc comment of a name; `:doc xs.len` for a method |
-| `:time expr` | Run the expression and print how long each stage took |
-| `:vars` | List the bindings as `name: type`, then the items |
-| `:load file`, `:reload` | Load a program into the session; load the last one again. A script from `:save` is replayed cell by cell |
-| `:edit` | Write cells in `$VISUAL` / `$EDITOR`, then run them |
-| `:save file` | Write the session out as a script, one marked cell after another |
-| `:opt [level]` | Show or set the optimization level for later cells (`0` to `3`, `s`) |
-| `:reset` | Forget all cells and start over |
-| `:add name ..` | Add dependencies: `nabi install` into the environment, or `nabi add` in a package. An official package a cell uses is added without it |
-| `:help` (`:h`) | List every command |
-| `:exit`, `:quit` (`:q`) | Quit; so does `exit` or `quit` alone, or end of input |
+| Command                 | What it does                                                                                                                           |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `expr?`                 | Print the `Debug` form instead of `Display`                                                                                            |
+| `:type expr` (`:t`)     | Print the type without running it                                                                                                      |
+| `:doc name`             | Print the signature and doc comment of a name; `:doc xs.len` for a method                                                              |
+| `:time expr`            | Run the expression and print how long each stage took                                                                                  |
+| `:vars`                 | List the bindings as `name: type`, then the items                                                                                      |
+| `:load file`, `:reload` | Load a program into the session; load the last one again. A script from `:save` is replayed cell by cell                               |
+| `:edit`                 | Write cells in `$VISUAL` / `$EDITOR`, then run them                                                                                    |
+| `:save file`            | Write the session out as a script, one marked cell after another                                                                       |
+| `:opt [level]`          | Show or set the optimization level for later cells (`0` to `3`, `s`)                                                                   |
+| `:reset`                | Forget all cells and start over                                                                                                        |
+| `:add name ..`          | Add dependencies: `nabi install` into the environment, or `nabi add` in a package. An official package a cell uses is added without it |
+| `:help` (`:h`)          | List every command                                                                                                                     |
+| `:exit`, `:quit` (`:q`) | Quit; so does `exit` or `quit` alone, or end of input                                                                                  |
 
 A closure that captures variables can't be kept in a cell's top-level `let`, because each closure has its own unnamed type. The cell is rejected:
 
@@ -594,13 +594,13 @@ A notebook cell follows the REPL's rules and shows the value of its last express
 
 `nabi build` builds the `debug` profile, `--release` the `release` one. `nabi` and `nabic` also take the level itself:
 
-| Level | What it is for |
-|-------|----------------|
-| `-O0` | the default: no optimization, the quickest build, every value where the debugger expects it |
+| Level | What it is for                                                                                                                                                                                        |
+| ----- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `-O0` | the default: no optimization, the quickest build, every value where the debugger expects it                                                                                                           |
 | `-O1` | debug builds that run fast: loops get what `-O2` gives them (a `for` over a list becomes a counted loop, vectorized where it can be), little is inlined elsewhere, and the build keeps its debug info |
-| `-O2` | `--release`: fast code |
-| `-O3` | a little more speed for more code: more is inlined in loops, and a scalar loop (a float sum, a call in the body) is unrolled |
-| `-Os` | small code: only small functions are inlined, loops are still counted, and vectorized when short |
+| `-O2` | `--release`: fast code                                                                                                                                                                                |
+| `-O3` | a little more speed for more code: more is inlined in loops, and a scalar loop (a float sum, a call in the body) is unrolled                                                                          |
+| `-Os` | small code: only small functions are inlined, loops are still counted, and vectorized when short                                                                                                      |
 
 `-O2`, `-O3` and `-Os` build the `release` profile, `-O0` and `-O1` the `debug` one. `-g` adds debug info to a release build without changing its code.
 
