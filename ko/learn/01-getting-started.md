@@ -86,12 +86,12 @@ host:      aarch64-apple-darwin
 
 실행 파일 네 개가 설치됩니다.
 
-| 실행 파일 | 하는 일 |
-|------------|--------------|
-| `nabic`     | 컴파일러. 빌드, 검사, 테스트와 벤치 하네스([9.1](../spec/refs-lang/009-tools/901-nabic-cli.html)) |
-| `nabi`      | 패키지 / 빌드 프런트엔드와 도구. `nabi.nabion`, 의존성, 환경, 실행, 린트, 포맷, 문서, REPL, Jupyter([9.10](../spec/refs-lang/009-tools/910-nabi-frontend.html)) |
-| `nabicc`    | C 컴파일러. `nabi cc`로도 실행합니다([9.13](../spec/refs-lang/009-tools/913-c-compiler.html), [14장](14-ffi.html#c-소스-nabi-cc)) |
-| `nabils`    | 언어 서버(LSP) |
+| 실행 파일 | 하는 일                                                                                                                                                         |
+| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `nabic`   | 컴파일러. 빌드, 검사, 테스트와 벤치 하네스([9.1](../spec/refs-lang/009-tools/901-nabic-cli.html))                                                               |
+| `nabi`    | 패키지 / 빌드 프런트엔드와 도구. `nabi.nabion`, 의존성, 환경, 실행, 린트, 포맷, 문서, REPL, Jupyter([9.10](../spec/refs-lang/009-tools/910-nabi-frontend.html)) |
+| `nabicc`  | C 컴파일러. `nabi cc`로도 실행합니다([9.13](../spec/refs-lang/009-tools/913-c-compiler.html), [14장](14-ffi.html#c-소스-nabi-cc))                               |
+| `nabils`  | 언어 서버(LSP)                                                                                                                                                  |
 
 ### toolchain 관리
 

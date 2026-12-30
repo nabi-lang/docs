@@ -19,12 +19,12 @@ Config {
 }
 ```
 
-| Form | Example |
-|------|----|
-| Basic values | `none`, `true`, `42`, `0xff`, `3.14`, `'a'`, `"text"` |
-| List / tuple | `[1, 2, 3]`, `("x", 1)` |
-| dict | `{ "k": 1, "j": 2 }` (keys are values) |
-| struct | `Point { x: 1, y: 2 }`, `Pair(1, 2)` |
+| Form         | Example                                                          |
+| ------------ | ---------------------------------------------------------------- |
+| Basic values | `none`, `true`, `42`, `0xff`, `3.14`, `'a'`, `"text"`            |
+| List / tuple | `[1, 2, 3]`, `("x", 1)`                                          |
+| dict         | `{ "k": 1, "j": 2 }` (keys are values)                           |
+| struct       | `Point { x: 1, y: 2 }`, `Pair(1, 2)`                             |
 | enum variant | `Mode::Fast`, `Shape::Circle(1.0)`, `Shape::Rect { w: 2, h: 3 }` |
 
 `//` comments and trailing commas are allowed. "Code" such as variables, operators, function calls, and f-strings is not. NABION is pure data that never executes.

@@ -86,11 +86,11 @@ println(f"{ps[0].x}");
 
 A `List`, `Dict`, or `Set` is the opposite: the variable is a handle to one shared object, so every copy of the handle sees the change.
 
-|                       | `struct`, `enum`, tuple, number | `List`, `Dict`, `Set`, `Mutex`, ... |
-|-----------------------|---------------------------------|-------------------------------------|
-| `let b = a;`          | independent copy                | the same object                     |
-| writing a field / element | changes only the copy       | seen through every handle           |
-| making a separate copy | the assignment itself          | `.clone()`                          |
+|                           | `struct`, `enum`, tuple, number | `List`, `Dict`, `Set`, `Mutex`, ... |
+| ------------------------- | ------------------------------- | ----------------------------------- |
+| `let b = a;`              | independent copy                | the same object                     |
+| writing a field / element | changes only the copy           | seen through every handle           |
+| making a separate copy    | the assignment itself           | `.clone()`                          |
 
 The copy is shallow. A struct field that holds a `List` copies the handle, so two copies of the struct share that list. `#[derive(Clone)]` (see below) gives a `clone()` that copies the list too.
 

@@ -222,11 +222,11 @@ A `StrBuf` follows the same rule.
 
 Raw pointers come from the `bare` layer:
 
-| Type | C equivalent | null |
-|------|--------|------|
-| `Ptr<T>`      | `T*`        | no (null is expressed as `none`) |
-| `ConstPtr<T>` | `const T*`  | no |
-| `CPtr<T>`     | `T*`        | yes |
+| Type          | C equivalent | null                             |
+| ------------- | ------------ | -------------------------------- |
+| `Ptr<T>`      | `T*`         | no (null is expressed as `none`) |
+| `ConstPtr<T>` | `const T*`   | no                               |
+| `CPtr<T>`     | `T*`         | yes                              |
 
 The basic operations are `read()` / `write()` through the pointer, `add(n)` (advance by n elements), and `cast::<U>()`. Memory from the C heap comes from `bare::alloc`, and you return it yourself. The GC does not manage this memory, so forgetting `dealloc` leaks it.
 

@@ -6,21 +6,21 @@ Nabi 的数值核心位于标准库中：`Array<T, N>`、点运算符、归约�
 
 ## 这些包
 
-| 包 | 用途 | Python 中的对应物 |
-|---------|--------------|--------------------|
-| [`linalg`](https://docs.nabi-lang.org/packages/linalg/latest) | 稠密矩阵：乘积、LU、Cholesky、QR、SVD、特征值、求解器、`expm` | `numpy.linalg`, `scipy.linalg` |
-| [`sparse`](https://docs.nabi-lang.org/packages/sparse/latest) | CSR / CSC / COO 矩阵、CG、GMRES、BiCGSTAB、稀疏 Cholesky 和 LU | `scipy.sparse`, `scipy.sparse.linalg` |
-| [`spatial`](https://docs.nabi-lang.org/packages/spatial/latest) | 用于游戏和图形的小型定长向量、四元数、矩阵、变换和形状；`#[repr(C)]`、SIMD `Mat4` | `pyglm`, `scipy.spatial.transform` |
-| [`autodiff`](https://docs.nabi-lang.org/packages/autodiff/latest) | 自定义函数的导数：对偶数、反向模式磁带、Hessian 矩阵、泰勒级数 | `jax.grad`, `autograd` |
-| [`stats`](https://docs.nabi-lang.org/packages/stats/latest) | 描述统计、19 种分布、检验、回归 | `scipy.stats`, `statsmodels`（基础部分） |
-| [`signal`](https://docs.nabi-lang.org/packages/signal/latest) | 任意长度的 FFT、窗函数、FIR / IIR 滤波器、频谱、峰值 | `numpy.fft`, `scipy.signal` |
-| [`interpolate`](https://docs.nabi-lang.org/packages/interpolate/latest) | 样条、多项式、网格、散点数据、数值积分 | `scipy.interpolate`, `scipy.integrate.quad` |
-| [`optimize`](https://docs.nabi-lang.org/packages/optimize/latest) | 最小化、最小二乘、求根、线性规划 | `scipy.optimize` |
-| [`ode`](https://docs.nabi-lang.org/packages/ode/latest) | 初值和边值问题、刚性求解器、辛积分器 | `scipy.integrate.solve_ivp` |
-| [`special`](https://docs.nabi-lang.org/packages/special/latest) | gamma、Bessel、erf、zeta、椭圆函数；复初等函数 | `scipy.special` |
-| [`table`](https://docs.nabi-lang.org/packages/table/latest) | 列式数据框，CSV、JSONL、Arrow 和 Parquet 文件，惰性查询 | `pandas`, `polars`, `pyarrow` |
-| [`units`](https://docs.nabi-lang.org/packages/units/latest) | 带单位的量，在编译时检查 | `pint` |
-| [`plot`](https://docs.nabi-lang.org/packages/plot/latest) | SVG、PNG 和终端绘图，笔记本显示 | `matplotlib` |
+| 包                                                                      | 用途                                                                              | Python 中的对应物                           |
+| ----------------------------------------------------------------------- | --------------------------------------------------------------------------------- | ------------------------------------------- |
+| [`linalg`](https://docs.nabi-lang.org/packages/linalg/latest)           | 稠密矩阵：乘积、LU、Cholesky、QR、SVD、特征值、求解器、`expm`                     | `numpy.linalg`, `scipy.linalg`              |
+| [`sparse`](https://docs.nabi-lang.org/packages/sparse/latest)           | CSR / CSC / COO 矩阵、CG、GMRES、BiCGSTAB、稀疏 Cholesky 和 LU                    | `scipy.sparse`, `scipy.sparse.linalg`       |
+| [`spatial`](https://docs.nabi-lang.org/packages/spatial/latest)         | 用于游戏和图形的小型定长向量、四元数、矩阵、变换和形状；`#[repr(C)]`、SIMD `Mat4` | `pyglm`, `scipy.spatial.transform`          |
+| [`autodiff`](https://docs.nabi-lang.org/packages/autodiff/latest)       | 自定义函数的导数：对偶数、反向模式磁带、Hessian 矩阵、泰勒级数                    | `jax.grad`, `autograd`                      |
+| [`stats`](https://docs.nabi-lang.org/packages/stats/latest)             | 描述统计、19 种分布、检验、回归                                                   | `scipy.stats`, `statsmodels`（基础部分）    |
+| [`signal`](https://docs.nabi-lang.org/packages/signal/latest)           | 任意长度的 FFT、窗函数、FIR / IIR 滤波器、频谱、峰值                              | `numpy.fft`, `scipy.signal`                 |
+| [`interpolate`](https://docs.nabi-lang.org/packages/interpolate/latest) | 样条、多项式、网格、散点数据、数值积分                                            | `scipy.interpolate`, `scipy.integrate.quad` |
+| [`optimize`](https://docs.nabi-lang.org/packages/optimize/latest)       | 最小化、最小二乘、求根、线性规划                                                  | `scipy.optimize`                            |
+| [`ode`](https://docs.nabi-lang.org/packages/ode/latest)                 | 初值和边值问题、刚性求解器、辛积分器                                              | `scipy.integrate.solve_ivp`                 |
+| [`special`](https://docs.nabi-lang.org/packages/special/latest)         | gamma、Bessel、erf、zeta、椭圆函数；复初等函数                                    | `scipy.special`                             |
+| [`table`](https://docs.nabi-lang.org/packages/table/latest)             | 列式数据框，CSV、JSONL、Arrow 和 Parquet 文件，惰性查询                           | `pandas`, `polars`, `pyarrow`               |
+| [`units`](https://docs.nabi-lang.org/packages/units/latest)             | 带单位的量，在编译时检查                                                          | `pint`                                      |
+| [`plot`](https://docs.nabi-lang.org/packages/plot/latest)               | SVG、PNG 和终端绘图，笔记本显示                                                   | `matplotlib`                                |
 
 用 `nabi add` 把要用的包添加到 `nabi.nabion`（单文件脚本则用 `nabi add <package> file.nabi`）：
 
@@ -106,40 +106,40 @@ try ax.save("tea.svg");
 
 每个包的文档都从一篇教程开始：逐步解决一个小问题，其中的代码由包的测试运行。
 
-| 教程 | 包 | 内容 |
-|----------|---------|--------------|
-| [第一次数据分析](https://docs.nabi-lang.org/packages/table/latest) | `table`, `stats`, `plot` | 读取 CSV 文件，清洗、分组、检验差异、绘图 |
-| [线性代数](https://docs.nabi-lang.org/packages/linalg/latest) | `linalg` | 求解方程组、最小二乘、特征值 |
-| [稀疏方程组](https://docs.nabi-lang.org/packages/sparse/latest) | `sparse` | 一个有 10 000 个未知数的稀疏方程组，迭代求解器和直接求解器 |
-| [统计](https://docs.nabi-lang.org/packages/stats/latest) | `stats` | 分布、随机样本、检验、回归、自助法 |
-| [信号与频谱](https://docs.nabi-lang.org/packages/signal/latest) | `signal` | FFT、噪声中的功率谱、滤波器、峰值、卷积 |
-| [拟合与优化](https://docs.nabi-lang.org/packages/optimize/latest) | `optimize` | 求根、求极小值、曲线拟合、线性规划 |
-| [微分方程](https://docs.nabi-lang.org/packages/ode/latest) | `ode` | 初值问题、事件、刚性系统、边值问题 |
-| [导数](https://docs.nabi-lang.org/packages/autodiff/latest) | `autodiff` | 自定义函数的精确梯度、雅可比矩阵和泰勒级数 |
+| 教程                                                               | 包                       | 内容                                                       |
+| ------------------------------------------------------------------ | ------------------------ | ---------------------------------------------------------- |
+| [第一次数据分析](https://docs.nabi-lang.org/packages/table/latest) | `table`, `stats`, `plot` | 读取 CSV 文件，清洗、分组、检验差异、绘图                  |
+| [线性代数](https://docs.nabi-lang.org/packages/linalg/latest)      | `linalg`                 | 求解方程组、最小二乘、特征值                               |
+| [稀疏方程组](https://docs.nabi-lang.org/packages/sparse/latest)    | `sparse`                 | 一个有 10 000 个未知数的稀疏方程组，迭代求解器和直接求解器 |
+| [统计](https://docs.nabi-lang.org/packages/stats/latest)           | `stats`                  | 分布、随机样本、检验、回归、自助法                         |
+| [信号与频谱](https://docs.nabi-lang.org/packages/signal/latest)    | `signal`                 | FFT、噪声中的功率谱、滤波器、峰值、卷积                    |
+| [拟合与优化](https://docs.nabi-lang.org/packages/optimize/latest)  | `optimize`               | 求根、求极小值、曲线拟合、线性规划                         |
+| [微分方程](https://docs.nabi-lang.org/packages/ode/latest)         | `ode`                    | 初值问题、事件、刚性系统、边值问题                         |
+| [导数](https://docs.nabi-lang.org/packages/autodiff/latest)        | `autodiff`               | 自定义函数的精确梯度、雅可比矩阵和泰勒级数                 |
 
 ## 从 NumPy、SciPy 和 pandas 迁移
 
-| Python | Nabi |
-|--------|------|
-| `np.array([[1, 2], [3, 4]])` | `let m: Matrix<f64> = [[1, 2], [3, 4]];` |
-| `np.linspace(0, 1, 5)`, `np.arange` | `array::linspace(0.0, 1.0, 5)`, `array::arange(0.0, 1.0, 0.25)` |
-| `a.sum(axis=0)`, `a.argmax()`, `np.allclose(a, b)` | `a.sum_along(0)`, `a.argmax()`, `a.all_close(b)` |
-| `a @ b`, `np.linalg.solve(a, b)` | `a @ b`，`linalg::solve(a, b)` 或 `a \ b` |
-| `np.linalg.eigh`, `svd`, `cholesky`, `lstsq` | `linalg::eigh`, `svd`, `cholesky`, `lstsq` |
-| `scipy.sparse.csr_matrix`, `spsolve`, `cg` | `sparse::Csr`, `sparse::lu(a).solve(b)`, `sparse::cg` |
-| `jax.grad(f)(x)` | `autodiff::grad(f, x)` 或 `∇(f)(x)` |
-| `scipy.stats.norm(0, 1).cdf(x)` | `stats::Normal::new(0.0, 1.0).cdf(x)` |
-| `np.mean`, `np.std(x, ddof=1)`, `np.quantile` | `stats::mean`, `stats::std(x, ddof: 1)`, `stats::quantile` |
-| `scipy.stats.ttest_ind`, `linregress` | `stats::ttest_ind`, `stats::ols` |
-| `np.fft.fft`, `rfft`, `scipy.signal.welch` | `signal::fft`, `signal::rfft`, `signal::welch` |
-| `scipy.signal.butter(..., output="sos")`, `sosfiltfilt` | `signal::filter::butter`, `sosfiltfilt` |
-| `scipy.interpolate.CubicSpline`, `make_interp_spline` | `interpolate::cubic_spline`, `make_interp_spline` |
-| `scipy.integrate.quad`, `solve_ivp` | `interpolate::quad`（或 `∫(f, a..b)`），`ode::solve_ivp` |
-| `scipy.optimize.minimize`, `curve_fit`, `brentq` | `optimize::minimize`, `curve_fit`, `brentq` |
-| `scipy.special.gamma`, `jv`, `erf` | `special::gamma`, `jv`, `erf` |
-| `pd.read_csv`, `df[df.x > 2]`, `df.groupby("k").agg(...)` | `table::read_csv`, `t.filter(col("x") .> 2)`, `t.group_by(["k"]).agg([...])` |
-| `pd.read_parquet`, `pl.scan_parquet(...).filter(...).collect()` | `table::read_parquet`, `table::scan_parquet(..).filter(..).collect()` |
-| `plt.plot(x, y); plt.savefig("a.svg")` | `plot::axes().line(x, y).save("a.svg")` |
+| Python                                                          | Nabi                                                                         |
+| --------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| `np.array([[1, 2], [3, 4]])`                                    | `let m: Matrix<f64> = [[1, 2], [3, 4]];`                                     |
+| `np.linspace(0, 1, 5)`, `np.arange`                             | `array::linspace(0.0, 1.0, 5)`, `array::arange(0.0, 1.0, 0.25)`              |
+| `a.sum(axis=0)`, `a.argmax()`, `np.allclose(a, b)`              | `a.sum_along(0)`, `a.argmax()`, `a.all_close(b)`                             |
+| `a @ b`, `np.linalg.solve(a, b)`                                | `a @ b`，`linalg::solve(a, b)` 或 `a \ b`                                    |
+| `np.linalg.eigh`, `svd`, `cholesky`, `lstsq`                    | `linalg::eigh`, `svd`, `cholesky`, `lstsq`                                   |
+| `scipy.sparse.csr_matrix`, `spsolve`, `cg`                      | `sparse::Csr`, `sparse::lu(a).solve(b)`, `sparse::cg`                        |
+| `jax.grad(f)(x)`                                                | `autodiff::grad(f, x)` 或 `∇(f)(x)`                                          |
+| `scipy.stats.norm(0, 1).cdf(x)`                                 | `stats::Normal::new(0.0, 1.0).cdf(x)`                                        |
+| `np.mean`, `np.std(x, ddof=1)`, `np.quantile`                   | `stats::mean`, `stats::std(x, ddof: 1)`, `stats::quantile`                   |
+| `scipy.stats.ttest_ind`, `linregress`                           | `stats::ttest_ind`, `stats::ols`                                             |
+| `np.fft.fft`, `rfft`, `scipy.signal.welch`                      | `signal::fft`, `signal::rfft`, `signal::welch`                               |
+| `scipy.signal.butter(..., output="sos")`, `sosfiltfilt`         | `signal::filter::butter`, `sosfiltfilt`                                      |
+| `scipy.interpolate.CubicSpline`, `make_interp_spline`           | `interpolate::cubic_spline`, `make_interp_spline`                            |
+| `scipy.integrate.quad`, `solve_ivp`                             | `interpolate::quad`（或 `∫(f, a..b)`），`ode::solve_ivp`                     |
+| `scipy.optimize.minimize`, `curve_fit`, `brentq`                | `optimize::minimize`, `curve_fit`, `brentq`                                  |
+| `scipy.special.gamma`, `jv`, `erf`                              | `special::gamma`, `jv`, `erf`                                                |
+| `pd.read_csv`, `df[df.x > 2]`, `df.groupby("k").agg(...)`       | `table::read_csv`, `t.filter(col("x") .> 2)`, `t.group_by(["k"]).agg([...])` |
+| `pd.read_parquet`, `pl.scan_parquet(...).filter(...).collect()` | `table::read_parquet`, `table::scan_parquet(..).filter(..).collect()`        |
+| `plt.plot(x, y); plt.savefig("a.svg")`                          | `plot::axes().line(x, y).save("a.svg")`                                      |
 
 ## 速度
 

@@ -86,12 +86,12 @@ host:      aarch64-apple-darwin
 
 Four executables are installed.
 
-| Executable | What it does |
-|------------|--------------|
-| `nabic`     | The compiler. Build, check, test and bench harnesses ([9.1](../spec/refs-lang/009-tools/901-nabic-cli.html)) |
-| `nabi`      | Package / build front-end and tools. `nabi.nabion`, dependencies, environments, run, lint, format, docs, REPL, Jupyter ([9.10](../spec/refs-lang/009-tools/910-nabi-frontend.html)) |
-| `nabicc`    | The C compiler, also run as `nabi cc` ([9.13](../spec/refs-lang/009-tools/913-c-compiler.html), [chapter 14](14-ffi.html#c-sources-nabi-cc)) |
-| `nabils`    | Language server (LSP) |
+| Executable | What it does                                                                                                                                                                        |
+| ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `nabic`    | The compiler. Build, check, test and bench harnesses ([9.1](../spec/refs-lang/009-tools/901-nabic-cli.html))                                                                        |
+| `nabi`     | Package / build front-end and tools. `nabi.nabion`, dependencies, environments, run, lint, format, docs, REPL, Jupyter ([9.10](../spec/refs-lang/009-tools/910-nabi-frontend.html)) |
+| `nabicc`   | The C compiler, also run as `nabi cc` ([9.13](../spec/refs-lang/009-tools/913-c-compiler.html), [chapter 14](14-ffi.html#c-sources-nabi-cc))                                        |
+| `nabils`   | Language server (LSP)                                                                                                                                                               |
 
 ### Managing toolchains
 

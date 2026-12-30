@@ -313,69 +313,69 @@ ababab
 
 ## Nabi 中的 Python 慣用寫法
 
-| Python | Nabi |
-|---|---|
-| `print(x)` / `print(x, end="")` | `println(x)` / `print(x)` |
-| `print(a, b, sep=", ")` | `println(a, b, sep: ", ")` |
-| `f"{x!r}"` | `f"{x:?}"` |
-| `a and b`, `a or b`, `not a` | `a && b`, `a \|\| b`, `!a` |
-| `x not in xs` | `x !in xs` |
-| `x is None`, `x is not None` | `x == none`, `x != none` |
-| `None`, `True`, `False` | `none`, `true`, `false` |
-| `a if c else b` | `if c { a } else { b }` |
-| `elif` | `else if` |
-| `def f(x):` / `pass` | `fn f(x) { }`（空區塊不需要 `pass`） |
-| `lambda x: x + 1` | `\|x\| x + 1` |
-| `if xs:` | `if !xs.is_empty()` |
-| `len(xs)`, `sorted(xs)`, `sum(xs)` | `xs.len()`, `xs.sorted()`, `xs.sum()` |
-| `min(a, b)`, `abs(x)`, `round(x)` | `a.min(b)`, `x.abs()`, `x.round()` |
-| `str(x)` | `x.to_str()` 或 `f"{x}"` |
-| `int(s)`, `float(s)` | `try s.parse::<int>()`, `try s.parse::<f64>()` |
-| `", ".join(xs)` | `xs.join(", ")` |
-| `s * 3` | `s.repeat(3)` |
-| `[[0] * 3] * 2`（各列共用） | `[[0; 3]; 2]`（每列各為一份複本） |
-| `range(n)`, `range(a, b)` | `0..n`, `a..b` |
-| `for i, x in enumerate(xs)` | `for (i, x) in xs.enumerate()` |
-| `for k, v in d.items()` | `for (k, v) in d` |
-| `[f(x) for x in xs if c]` | `xs.filter(\|x\| c).map(\|x\| f(x)).to_list()` |
-| `sorted(xs, key=f, reverse=True)` | `xs.sorted_by_key(f)`, `xs.sorted(reverse: true)` |
-| `d.get(k, 0)`、`defaultdict(int)` 和 `d[k] += 1` | `d[k, default: 0]`, `d[k, default: 0] += 1` |
-| `Counter(xs)`, `Counter(xs).most_common(n)` | `xs.counts()`, `xs.counts().most_common(n)` |
-| `print(f"{x=}")`、`breakpoint()` 式的傾印 | `f"{x=}"`, `dbg(x)` |
-| `x ** 2`, `n // 2` | `x ** 2`, `n.div_floor(2)` |
-| `raise ValueError("m")` / `except E as e` | `throw "m"` / `catch e: E` |
-| `with open(p) as f:` | `using f = try File::open(p);` |
-| `assert x == 2, "m"` | `assert(x == 2, "m");` |
-| 帶 `self` 的 `class C:` | `struct C { .. }` 和 `impl C { fn m(self) { .. } }` |
-| `C("h", 1)` | `C { host: "h", port: 1 }` |
-| `import m` / `from m import x` | `use m;` / `use m::x;` |
+| Python                                           | Nabi                                                |
+| ------------------------------------------------ | --------------------------------------------------- |
+| `print(x)` / `print(x, end="")`                  | `println(x)` / `print(x)`                           |
+| `print(a, b, sep=", ")`                          | `println(a, b, sep: ", ")`                          |
+| `f"{x!r}"`                                       | `f"{x:?}"`                                          |
+| `a and b`, `a or b`, `not a`                     | `a && b`, `a \|\| b`, `!a`                          |
+| `x not in xs`                                    | `x !in xs`                                          |
+| `x is None`, `x is not None`                     | `x == none`, `x != none`                            |
+| `None`, `True`, `False`                          | `none`, `true`, `false`                             |
+| `a if c else b`                                  | `if c { a } else { b }`                             |
+| `elif`                                           | `else if`                                           |
+| `def f(x):` / `pass`                             | `fn f(x) { }`（空區塊不需要 `pass`）                |
+| `lambda x: x + 1`                                | `\|x\| x + 1`                                       |
+| `if xs:`                                         | `if !xs.is_empty()`                                 |
+| `len(xs)`, `sorted(xs)`, `sum(xs)`               | `xs.len()`, `xs.sorted()`, `xs.sum()`               |
+| `min(a, b)`, `abs(x)`, `round(x)`                | `a.min(b)`, `x.abs()`, `x.round()`                  |
+| `str(x)`                                         | `x.to_str()` 或 `f"{x}"`                            |
+| `int(s)`, `float(s)`                             | `try s.parse::<int>()`, `try s.parse::<f64>()`      |
+| `", ".join(xs)`                                  | `xs.join(", ")`                                     |
+| `s * 3`                                          | `s.repeat(3)`                                       |
+| `[[0] * 3] * 2`（各列共用）                      | `[[0; 3]; 2]`（每列各為一份複本）                   |
+| `range(n)`, `range(a, b)`                        | `0..n`, `a..b`                                      |
+| `for i, x in enumerate(xs)`                      | `for (i, x) in xs.enumerate()`                      |
+| `for k, v in d.items()`                          | `for (k, v) in d`                                   |
+| `[f(x) for x in xs if c]`                        | `xs.filter(\|x\| c).map(\|x\| f(x)).to_list()`      |
+| `sorted(xs, key=f, reverse=True)`                | `xs.sorted_by_key(f)`, `xs.sorted(reverse: true)`   |
+| `d.get(k, 0)`、`defaultdict(int)` 和 `d[k] += 1` | `d[k, default: 0]`, `d[k, default: 0] += 1`         |
+| `Counter(xs)`, `Counter(xs).most_common(n)`      | `xs.counts()`, `xs.counts().most_common(n)`         |
+| `print(f"{x=}")`、`breakpoint()` 式的傾印        | `f"{x=}"`, `dbg(x)`                                 |
+| `x ** 2`, `n // 2`                               | `x ** 2`, `n.div_floor(2)`                          |
+| `raise ValueError("m")` / `except E as e`        | `throw "m"` / `catch e: E`                          |
+| `with open(p) as f:`                             | `using f = try File::open(p);`                      |
+| `assert x == 2, "m"`                             | `assert(x == 2, "m");`                              |
+| 帶 `self` 的 `class C:`                          | `struct C { .. }` 和 `impl C { fn m(self) { .. } }` |
+| `C("h", 1)`                                      | `C { host: "h", port: 1 }`                          |
+| `import m` / `from m import x`                   | `use m;` / `use m::x;`                              |
 
 ## Nabi 中的 Python 模組
 
-| Python | Nabi |
-|---|---|
-| `math` | 數字上的方法（`x.sqrt()`、`x.sin()`、`x.floor()`、`x.is_close(y)`、`a.gcd(b)`）和 `f64::PI`；`num::fsum`、`num::comb`、`num::perm` |
-| `os`, `sys` | `std::env`（`env::args()`、`env::var(..)`）、`std::process`（`process::exit(..)`、`process::id()`） |
-| `os.path`, `pathlib` | `std::path::Path`（`Path::new("a") / "b"`）、`std::fs` |
-| `open`, `shutil` | `std::fs`（`fs::read_to_str`、`fs::write`、`File::open`） |
-| `subprocess` | `std::process`（取得輸出用 `process::run("git", ["status"])`，管線用 `Command`） |
-| `glob` | `fs::glob("*.txt")` |
-| `random` | `std::random`（`random::range(1..7)`、`random::choice(xs)`、`random::shuffle(xs)`；`Xoshiro256PlusPlus::seed(42)` 可取得指定種子的 `Rng`，提供 `normal`、`gamma`、`poisson`、`weighted` 等） |
-| `cmath`, `complex` | `Complex` 和 `i` 後綴：`3.0 + 4.0i` |
-| `numpy.linspace`, `numpy.arange` | `num::linspace(0.0, 1.0, 5)`、`num::arange(0.0, 1.0, 0.25)`；n 維資料用 `Array`（[第 21 章](21-arrays-and-numerics.html)） |
-| `numpy` 歸約（`a.sum(axis=0)`、`np.nanmax`、`np.where`、`np.allclose`） | `a.sum_along(0)`、`a.nanmax()`、`array::where(m, a, b)`、`a.all_close(b)` |
-| `numpy.linalg`, `scipy.sparse`, `scipy.stats`, `scipy.signal`, `scipy.optimize`, `pandas`, `matplotlib` | 套件 `linalg`、`sparse`、`stats`、`signal`、`optimize`、`table`、`plot` 等（[第 22 章](22-science.html)） |
-| `time` | `core::time`（`Instant::now()`、`Duration`） |
-| `datetime`, `zoneinfo` | `std::time`（`try Date::new(2024, 1, 31)`、`DateTime`、`Zoned::now(TimeZone::local())`、`try TimeZone::get("Europe/Paris")`、`d.format("%Y-%m-%d")`、`try Date::parse_with(..)`） |
-| `threading` | `std::thread`（`thread::spawn(..)`、`join`） |
-| `asyncio` | 內建的 `async fn` 和 `await` |
-| `collections` | 內建的 `Dict`、`Set`、`Deque`、`BinaryHeap`；`Counter` 是 `xs.counts()` 加上 `most_common(n)`，`defaultdict` 是 `d[k, default: v]` |
-| `sortedcontainers` | `core::collections` 中的 `SortedDict`、`SortedSet` |
-| `itertools`, `functools` | 迭代器方法：`zip`、`chain`、`windows`、`chunks`、`pairwise`、`combinations`、`permutations`、`group_by`、`fold`、`reduce`、`scan` |
-| `json` | `json` 套件：`nabi add json` |
-| `input()` | `try io::input("prompt")` |
-| `unittest`, `pytest` | `#[test]` 函式和 `nabi test` |
-| `black`, `ruff` | `nabi fmt`、`nabi lint` |
-| `pip`, `venv` | `nabi add`、`nabi env` |
+| Python                                                                                                  | Nabi                                                                                                                                                                                         |
+| ------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `math`                                                                                                  | 數字上的方法（`x.sqrt()`、`x.sin()`、`x.floor()`、`x.is_close(y)`、`a.gcd(b)`）和 `f64::PI`；`num::fsum`、`num::comb`、`num::perm`                                                           |
+| `os`, `sys`                                                                                             | `std::env`（`env::args()`、`env::var(..)`）、`std::process`（`process::exit(..)`、`process::id()`）                                                                                          |
+| `os.path`, `pathlib`                                                                                    | `std::path::Path`（`Path::new("a") / "b"`）、`std::fs`                                                                                                                                       |
+| `open`, `shutil`                                                                                        | `std::fs`（`fs::read_to_str`、`fs::write`、`File::open`）                                                                                                                                    |
+| `subprocess`                                                                                            | `std::process`（取得輸出用 `process::run("git", ["status"])`，管線用 `Command`）                                                                                                             |
+| `glob`                                                                                                  | `fs::glob("*.txt")`                                                                                                                                                                          |
+| `random`                                                                                                | `std::random`（`random::range(1..7)`、`random::choice(xs)`、`random::shuffle(xs)`；`Xoshiro256PlusPlus::seed(42)` 可取得指定種子的 `Rng`，提供 `normal`、`gamma`、`poisson`、`weighted` 等） |
+| `cmath`, `complex`                                                                                      | `Complex` 和 `i` 後綴：`3.0 + 4.0i`                                                                                                                                                          |
+| `numpy.linspace`, `numpy.arange`                                                                        | `num::linspace(0.0, 1.0, 5)`、`num::arange(0.0, 1.0, 0.25)`；n 維資料用 `Array`（[第 21 章](21-arrays-and-numerics.html)）                                                                   |
+| `numpy` 歸約（`a.sum(axis=0)`、`np.nanmax`、`np.where`、`np.allclose`）                                 | `a.sum_along(0)`、`a.nanmax()`、`array::where(m, a, b)`、`a.all_close(b)`                                                                                                                    |
+| `numpy.linalg`, `scipy.sparse`, `scipy.stats`, `scipy.signal`, `scipy.optimize`, `pandas`, `matplotlib` | 套件 `linalg`、`sparse`、`stats`、`signal`、`optimize`、`table`、`plot` 等（[第 22 章](22-science.html)）                                                                                    |
+| `time`                                                                                                  | `core::time`（`Instant::now()`、`Duration`）                                                                                                                                                 |
+| `datetime`, `zoneinfo`                                                                                  | `std::time`（`try Date::new(2024, 1, 31)`、`DateTime`、`Zoned::now(TimeZone::local())`、`try TimeZone::get("Europe/Paris")`、`d.format("%Y-%m-%d")`、`try Date::parse_with(..)`）            |
+| `threading`                                                                                             | `std::thread`（`thread::spawn(..)`、`join`）                                                                                                                                                 |
+| `asyncio`                                                                                               | 內建的 `async fn` 和 `await`                                                                                                                                                                 |
+| `collections`                                                                                           | 內建的 `Dict`、`Set`、`Deque`、`BinaryHeap`；`Counter` 是 `xs.counts()` 加上 `most_common(n)`，`defaultdict` 是 `d[k, default: v]`                                                           |
+| `sortedcontainers`                                                                                      | `core::collections` 中的 `SortedDict`、`SortedSet`                                                                                                                                           |
+| `itertools`, `functools`                                                                                | 迭代器方法：`zip`、`chain`、`windows`、`chunks`、`pairwise`、`combinations`、`permutations`、`group_by`、`fold`、`reduce`、`scan`                                                            |
+| `json`                                                                                                  | `json` 套件：`nabi add json`                                                                                                                                                                 |
+| `input()`                                                                                               | `try io::input("prompt")`                                                                                                                                                                    |
+| `unittest`, `pytest`                                                                                    | `#[test]` 函式和 `nabi test`                                                                                                                                                                 |
+| `black`, `ruff`                                                                                         | `nabi fmt`、`nabi lint`                                                                                                                                                                      |
+| `pip`, `venv`                                                                                           | `nabi add`、`nabi env`                                                                                                                                                                       |
 
 `re` 對應官方套件 `regex`（`nabi add regex`）。`logging` 和 `argparse` 目前還沒有對應的套件，預計會以 `log` 和 `cli` 套件提供。

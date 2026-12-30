@@ -415,17 +415,17 @@ Package { name: "app", version: "0.1.0", toolchain: "0.1", deps: {
 } }
 ```
 
-| Cargo | Nabi |
-|---|---|
-| `cargo new app`, `cargo new --lib geom` | `nabi new app`, `nabi new --lib geom` |
-| `cargo build`, `cargo run`, `cargo check` | `nabi build`, `nabi run`, `nabi check` |
-| `cargo test`, `cargo bench` | `nabi test`, `nabi bench` |
-| `cargo fmt`, `cargo clippy` | `nabi fmt`, `nabi lint` |
-| `cargo doc` | `nabi doc` |
-| `cargo add serde`, `cargo update` | `nabi add json`, `nabi update` |
-| `cargo install`, `cargo publish` | `nabi install`, `nabi publish` |
-| `rustup toolchain install` | `nabi toolchain install` |
-| `[features]`, `--features` | `nabi.nabion` 中的 `features:`，`--features`（[第 18 章](18-features-and-publishing.html)） |
+| Cargo                                     | Nabi                                                                                        |
+| ----------------------------------------- | ------------------------------------------------------------------------------------------- |
+| `cargo new app`, `cargo new --lib geom`   | `nabi new app`, `nabi new --lib geom`                                                       |
+| `cargo build`, `cargo run`, `cargo check` | `nabi build`, `nabi run`, `nabi check`                                                      |
+| `cargo test`, `cargo bench`               | `nabi test`, `nabi bench`                                                                   |
+| `cargo fmt`, `cargo clippy`               | `nabi fmt`, `nabi lint`                                                                     |
+| `cargo doc`                               | `nabi doc`                                                                                  |
+| `cargo add serde`, `cargo update`         | `nabi add json`, `nabi update`                                                              |
+| `cargo install`, `cargo publish`          | `nabi install`, `nabi publish`                                                              |
+| `rustup toolchain install`                | `nabi toolchain install`                                                                    |
+| `[features]`, `--features`                | `nabi.nabion` 中的 `features:`，`--features`（[第 18 章](18-features-and-publishing.html)） |
 
 `nabi fmt` 修正缩进、行尾空白和空行，并把模块顶部的 `mod` / `use` 行按 `pub mod`、`mod`、`pub use`、`use` 分组排序；行内的词法单元和空格则保持你写的样子。测试就是包中任意位置的 `#[test]` 函数，外面不需要包一层 `#[cfg(test)] mod tests`：普通构建会排除它，`nabi test` 在各自独立的进程中运行每个测试，所以一个 panic 不会让其他测试停下。
 
@@ -446,38 +446,38 @@ println(gcd(12, 18));
 
 ## Nabi 中的 Rust 惯用写法
 
-| Rust | Nabi |
-|---|---|
-| `let mut x = 0;` | `let x = 0;` |
-| `let x = x.trim();`（遮蔽） | `let x = x.trim();` |
-| `&T`、`&mut T` 参数 | `T`（结构体的副本，`List` 则是同一个对象）、`ref p: T` |
-| `&mut self` | `ref self` |
-| `for x in xs.iter_mut()` | `for ref x in xs` |
-| 重用之前的 `x.clone()` | 不需要：结构体会复制；需要独立的 `List` 时用 `.clone()` |
-| `Box<dyn Trait>`, `Vec<Box<dyn Trait>>` | `any Trait`, `List<any Trait>` |
-| `fn f(x: impl Trait)` | `fn f(x: some Trait)` |
-| `fn f() -> impl Trait` | `fn f() -> some Trait` |
-| `type X = impl Trait;` | `type X = some Trait;` |
-| `impl Fn(i32) -> i32`, `Box<dyn FnMut()>` | `some fn(i32) -> i32`, `fn(i32) -> i32`, `fn()` |
-| `move \|\| ..` | `[move x] \|\| ..` |
-| 修改所捕获局部变量的闭包 | `[ref x] \|\| { x += 1; }` |
-| `Option<T>`, `Some(x)`, `None` | `T?`, `x`, `none` |
-| `opt.unwrap_or(d)`, `opt.map(\|v\| v.f())` | `opt ?? d`, `opt?.f()` |
-| `if let Some(x) = opt` | `if let x = opt` |
-| `fn f() -> Result<T, E>` | `fn f() throws -> T` |
-| `f()?`, `f().unwrap()`, `f().ok()` | `try f()`, `try! f()`, `try? f()` |
-| `Err("msg".into())`, `anyhow!("msg")` | `throw "msg"` |
-| `match r { Ok(v) => v, Err(e) => .. }` | `try f() catch e { .. }` |
-| `impl Drop` + 作用域结束 | `using x = e;`，文件则用 `try f.close()` |
-| `Vec<T>`, `HashMap<K, V>`, `HashSet<T>` | `List<T>`, `Dict<K, V>`, `Set<T>` |
-| `vec![1, 2]`, `String`, `&str` | `[1, 2]`、`str`（只有一种字符串类型） |
-| `println!("{x:?}")`, `format!(..)` | `println(f"{x:?}")`, `f".."` |
-| `assert_eq!(a, b)` | `assert_eq(a, b)` |
-| `x as i64`, `i64::from(x)` | `x as i64`, `x.into()` |
-| `u8::try_from(x)?` | `try x.try_into::<u8>()` |
-| `x.rem_euclid(n)` | `x %% n` |
-| `crate::a::b`, `super::c`, `pub(crate)` | `pkg::a::b`, `sup::c`, `pub(pkg)` |
-| `macro_rules! m` | `#[impl_macro(m)] @macro { .. }` |
-| `fut.await`, `tokio::spawn` | `await fut`, `task::spawn` |
-| `rayon` `par_iter().map(..)` | `par::map(xs, ..)` |
-| `struct P { x: i32, y: i32 }` | `struct P { x: i32; y: i32; }` |
+| Rust                                       | Nabi                                                    |
+| ------------------------------------------ | ------------------------------------------------------- |
+| `let mut x = 0;`                           | `let x = 0;`                                            |
+| `let x = x.trim();`（遮蔽）                | `let x = x.trim();`                                     |
+| `&T`、`&mut T` 参数                        | `T`（结构体的副本，`List` 则是同一个对象）、`ref p: T`  |
+| `&mut self`                                | `ref self`                                              |
+| `for x in xs.iter_mut()`                   | `for ref x in xs`                                       |
+| 重用之前的 `x.clone()`                     | 不需要：结构体会复制；需要独立的 `List` 时用 `.clone()` |
+| `Box<dyn Trait>`, `Vec<Box<dyn Trait>>`    | `any Trait`, `List<any Trait>`                          |
+| `fn f(x: impl Trait)`                      | `fn f(x: some Trait)`                                   |
+| `fn f() -> impl Trait`                     | `fn f() -> some Trait`                                  |
+| `type X = impl Trait;`                     | `type X = some Trait;`                                  |
+| `impl Fn(i32) -> i32`, `Box<dyn FnMut()>`  | `some fn(i32) -> i32`, `fn(i32) -> i32`, `fn()`         |
+| `move \|\| ..`                             | `[move x] \|\| ..`                                      |
+| 修改所捕获局部变量的闭包                   | `[ref x] \|\| { x += 1; }`                              |
+| `Option<T>`, `Some(x)`, `None`             | `T?`, `x`, `none`                                       |
+| `opt.unwrap_or(d)`, `opt.map(\|v\| v.f())` | `opt ?? d`, `opt?.f()`                                  |
+| `if let Some(x) = opt`                     | `if let x = opt`                                        |
+| `fn f() -> Result<T, E>`                   | `fn f() throws -> T`                                    |
+| `f()?`, `f().unwrap()`, `f().ok()`         | `try f()`, `try! f()`, `try? f()`                       |
+| `Err("msg".into())`, `anyhow!("msg")`      | `throw "msg"`                                           |
+| `match r { Ok(v) => v, Err(e) => .. }`     | `try f() catch e { .. }`                                |
+| `impl Drop` + 作用域结束                   | `using x = e;`，文件则用 `try f.close()`                |
+| `Vec<T>`, `HashMap<K, V>`, `HashSet<T>`    | `List<T>`, `Dict<K, V>`, `Set<T>`                       |
+| `vec![1, 2]`, `String`, `&str`             | `[1, 2]`、`str`（只有一种字符串类型）                   |
+| `println!("{x:?}")`, `format!(..)`         | `println(f"{x:?}")`, `f".."`                            |
+| `assert_eq!(a, b)`                         | `assert_eq(a, b)`                                       |
+| `x as i64`, `i64::from(x)`                 | `x as i64`, `x.into()`                                  |
+| `u8::try_from(x)?`                         | `try x.try_into::<u8>()`                                |
+| `x.rem_euclid(n)`                          | `x %% n`                                                |
+| `crate::a::b`, `super::c`, `pub(crate)`    | `pkg::a::b`, `sup::c`, `pub(pkg)`                       |
+| `macro_rules! m`                           | `#[impl_macro(m)] @macro { .. }`                        |
+| `fut.await`, `tokio::spawn`                | `await fut`, `task::spawn`                              |
+| `rayon` `par_iter().map(..)`               | `par::map(xs, ..)`                                      |
+| `struct P { x: i32, y: i32 }`              | `struct P { x: i32; y: i32; }`                          |

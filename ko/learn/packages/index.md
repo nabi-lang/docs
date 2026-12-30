@@ -13,11 +13,11 @@ nabi-lang 조직에서 공개한 패키지에는 **Official** 표시가 붙습�
 
 ## 페이지
 
-| 페이지 | 다루는 내용 |
-|------|----------------|
-| [패키지 공개하기](01-publishing.html) | 패키지에 필요한 것, `nabi login`, `nabi publish`, 이름과 소유자, 레지스트리가 만드는 문서, `nabi yank` |
-| [신뢰할 수 있는 공개](02-trusted-publishing.html) | 저장해 둔 토큰 없이 GitHub Actions에서 공개하기 |
-| [API를 안정적으로 유지하기](03-stable-api.html) | `#[deprecated]`, `#[non_exhaustive]`, `#[sealed]` |
-| [보안 권고](04-security-advisories.html) | `nabi audit`, 권고 읽기, 취약점 제보하기 |
+| 페이지                                            | 다루는 내용                                                                                            |
+| ------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| [패키지 공개하기](01-publishing.html)             | 패키지에 필요한 것, `nabi login`, `nabi publish`, 이름과 소유자, 레지스트리가 만드는 문서, `nabi yank` |
+| [신뢰할 수 있는 공개](02-trusted-publishing.html) | 저장해 둔 토큰 없이 GitHub Actions에서 공개하기                                                        |
+| [API를 안정적으로 유지하기](03-stable-api.html)   | `#[deprecated]`, `#[non_exhaustive]`, `#[sealed]`                                                      |
+| [보안 권고](04-security-advisories.html)          | `nabi audit`, 권고 읽기, 취약점 제보하기                                                               |
 
 레지스트리 자체의 규칙은 레지스트리에 있습니다. [이용 정책](https://packages.nabi-lang.org/policy), [이용 약관](https://packages.nabi-lang.org/terms), [개인정보 처리방침](https://packages.nabi-lang.org/privacy)입니다.

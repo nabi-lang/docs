@@ -86,12 +86,12 @@ host:      aarch64-apple-darwin
 
 會安裝四個執行檔。
 
-| 執行檔 | 用途 |
-|------------|--------------|
-| `nabic`     | 編譯器。建置、檢查、測試和基準測試框架（[9.1](../spec/refs-lang/009-tools/901-nabic-cli.html)） |
-| `nabi`      | 套件／建置前端與工具。`nabi.nabion`、相依套件、環境、執行、lint、格式化、文件、REPL、Jupyter（[9.10](../spec/refs-lang/009-tools/910-nabi-frontend.html)） |
-| `nabicc`    | C 編譯器，也可用 `nabi cc` 執行（[9.13](../spec/refs-lang/009-tools/913-c-compiler.html)、[第 14 章](14-ffi.html#c-原始檔nabi-cc)） |
-| `nabils`    | 語言伺服器（LSP） |
+| 執行檔   | 用途                                                                                                                                                       |
+| -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `nabic`  | 編譯器。建置、檢查、測試和基準測試框架（[9.1](../spec/refs-lang/009-tools/901-nabic-cli.html)）                                                            |
+| `nabi`   | 套件／建置前端與工具。`nabi.nabion`、相依套件、環境、執行、lint、格式化、文件、REPL、Jupyter（[9.10](../spec/refs-lang/009-tools/910-nabi-frontend.html)） |
+| `nabicc` | C 編譯器，也可用 `nabi cc` 執行（[9.13](../spec/refs-lang/009-tools/913-c-compiler.html)、[第 14 章](14-ffi.html#c-原始檔nabi-cc)）                        |
+| `nabils` | 語言伺服器（LSP）                                                                                                                                          |
 
 ### 管理工具鏈
 

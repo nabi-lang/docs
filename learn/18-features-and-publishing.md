@@ -39,12 +39,12 @@ pub fn show(s: str) -> str { s }
 
 Each entry of a feature's list is one of:
 
-| Entry       | Turns on                                                            |
-|-------------|---------------------------------------------------------------------|
-| `"circle"`  | Another feature of this package                                     |
-| `"dep:fancy"` | The optional dependency `fancy`                                   |
-| `"http/tls"` | Feature `tls` of the dependency `http` (and `http` itself, if it is optional) |
-| `"http?/tls"` | Feature `tls` of `http`, only if something else already turned `http` on |
+| Entry         | Turns on                                                                      |
+| ------------- | ----------------------------------------------------------------------------- |
+| `"circle"`    | Another feature of this package                                               |
+| `"dep:fancy"` | The optional dependency `fancy`                                               |
+| `"http/tls"`  | Feature `tls` of the dependency `http` (and `http` itself, if it is optional) |
+| `"http?/tls"` | Feature `tls` of `http`, only if something else already turned `http` on      |
 
 - `default` is an ordinary feature that is on unless the user turns it off.
 - An optional dependency (`optional: true`) is part of the build only when an enabled feature names it with `dep:` or `<dep>/<f>`. It does not get a feature of its own name automatically, and an optional dependency no feature enables is an error. `nabi add fancy --path ../fancy --optional` writes both the dependency and a `"fancy": ["dep:fancy"]` feature.

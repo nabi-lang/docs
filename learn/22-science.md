@@ -6,21 +6,21 @@ This chapter maps the packages, shows the one rule they share for input data, wo
 
 ## The packages
 
-| Package | What it does | Python counterpart |
-|---------|--------------|--------------------|
-| [`linalg`](https://docs.nabi-lang.org/packages/linalg/latest) | dense matrices: products, LU, Cholesky, QR, SVD, eigen, solvers, `expm` | `numpy.linalg`, `scipy.linalg` |
-| [`sparse`](https://docs.nabi-lang.org/packages/sparse/latest) | CSR / CSC / COO matrices, CG, GMRES, BiCGSTAB, sparse Cholesky and LU | `scipy.sparse`, `scipy.sparse.linalg` |
-| [`spatial`](https://docs.nabi-lang.org/packages/spatial/latest) | small fixed-size vectors, quaternions, matrices, transforms and shapes for games and graphics; `#[repr(C)]`, SIMD `Mat4` | `pyglm`, `scipy.spatial.transform` |
-| [`autodiff`](https://docs.nabi-lang.org/packages/autodiff/latest) | derivatives of your own functions: dual numbers, a reverse-mode tape, Hessians, Taylor series | `jax.grad`, `autograd` |
-| [`stats`](https://docs.nabi-lang.org/packages/stats/latest) | descriptive statistics, 19 distributions, tests, regression | `scipy.stats`, `statsmodels` (basics) |
-| [`signal`](https://docs.nabi-lang.org/packages/signal/latest) | FFT of any length, windows, FIR / IIR filters, spectra, peaks | `numpy.fft`, `scipy.signal` |
-| [`interpolate`](https://docs.nabi-lang.org/packages/interpolate/latest) | splines, polynomials, grids, scattered data, quadrature | `scipy.interpolate`, `scipy.integrate.quad` |
-| [`optimize`](https://docs.nabi-lang.org/packages/optimize/latest) | minimization, least squares, root finding, linear programming | `scipy.optimize` |
-| [`ode`](https://docs.nabi-lang.org/packages/ode/latest) | initial and boundary value problems, stiff solvers, symplectic integrators | `scipy.integrate.solve_ivp` |
-| [`special`](https://docs.nabi-lang.org/packages/special/latest) | gamma, Bessel, erf, zeta, elliptic functions; complex elementary functions | `scipy.special` |
-| [`table`](https://docs.nabi-lang.org/packages/table/latest) | columnar data frames, CSV, JSONL, Arrow and Parquet files, lazy queries | `pandas`, `polars`, `pyarrow` |
-| [`units`](https://docs.nabi-lang.org/packages/units/latest) | quantities with units, checked when you compile | `pint` |
-| [`plot`](https://docs.nabi-lang.org/packages/plot/latest) | SVG, PNG and terminal plots, notebook display | `matplotlib` |
+| Package                                                                 | What it does                                                                                                             | Python counterpart                          |
+| ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------- |
+| [`linalg`](https://docs.nabi-lang.org/packages/linalg/latest)           | dense matrices: products, LU, Cholesky, QR, SVD, eigen, solvers, `expm`                                                  | `numpy.linalg`, `scipy.linalg`              |
+| [`sparse`](https://docs.nabi-lang.org/packages/sparse/latest)           | CSR / CSC / COO matrices, CG, GMRES, BiCGSTAB, sparse Cholesky and LU                                                    | `scipy.sparse`, `scipy.sparse.linalg`       |
+| [`spatial`](https://docs.nabi-lang.org/packages/spatial/latest)         | small fixed-size vectors, quaternions, matrices, transforms and shapes for games and graphics; `#[repr(C)]`, SIMD `Mat4` | `pyglm`, `scipy.spatial.transform`          |
+| [`autodiff`](https://docs.nabi-lang.org/packages/autodiff/latest)       | derivatives of your own functions: dual numbers, a reverse-mode tape, Hessians, Taylor series                            | `jax.grad`, `autograd`                      |
+| [`stats`](https://docs.nabi-lang.org/packages/stats/latest)             | descriptive statistics, 19 distributions, tests, regression                                                              | `scipy.stats`, `statsmodels` (basics)       |
+| [`signal`](https://docs.nabi-lang.org/packages/signal/latest)           | FFT of any length, windows, FIR / IIR filters, spectra, peaks                                                            | `numpy.fft`, `scipy.signal`                 |
+| [`interpolate`](https://docs.nabi-lang.org/packages/interpolate/latest) | splines, polynomials, grids, scattered data, quadrature                                                                  | `scipy.interpolate`, `scipy.integrate.quad` |
+| [`optimize`](https://docs.nabi-lang.org/packages/optimize/latest)       | minimization, least squares, root finding, linear programming                                                            | `scipy.optimize`                            |
+| [`ode`](https://docs.nabi-lang.org/packages/ode/latest)                 | initial and boundary value problems, stiff solvers, symplectic integrators                                               | `scipy.integrate.solve_ivp`                 |
+| [`special`](https://docs.nabi-lang.org/packages/special/latest)         | gamma, Bessel, erf, zeta, elliptic functions; complex elementary functions                                               | `scipy.special`                             |
+| [`table`](https://docs.nabi-lang.org/packages/table/latest)             | columnar data frames, CSV, JSONL, Arrow and Parquet files, lazy queries                                                  | `pandas`, `polars`, `pyarrow`               |
+| [`units`](https://docs.nabi-lang.org/packages/units/latest)             | quantities with units, checked when you compile                                                                          | `pint`                                      |
+| [`plot`](https://docs.nabi-lang.org/packages/plot/latest)               | SVG, PNG and terminal plots, notebook display                                                                            | `matplotlib`                                |
 
 Add the ones you use to `nabi.nabion` with `nabi add` (or, for a single-file script, `nabi add <package> file.nabi`):
 
@@ -106,40 +106,40 @@ Each step is one call into one package, and the values between them are plain `V
 
 Each package's docs start with a tutorial: a small problem worked step by step, with code that its tests run.
 
-| Tutorial | Package | What it does |
-|----------|---------|--------------|
-| [A first data analysis](https://docs.nabi-lang.org/packages/table/latest) | `table`, `stats`, `plot` | read a CSV file, clean, group, test a difference, plot |
-| [Linear algebra](https://docs.nabi-lang.org/packages/linalg/latest) | `linalg` | solve systems, least squares, eigenvalues |
-| [Sparse systems](https://docs.nabi-lang.org/packages/sparse/latest) | `sparse` | a 10 000-unknown sparse system, iterative and direct solvers |
-| [Statistics](https://docs.nabi-lang.org/packages/stats/latest) | `stats` | distributions, random samples, tests, regression, the bootstrap |
-| [Signals and spectra](https://docs.nabi-lang.org/packages/signal/latest) | `signal` | FFT, power spectra in noise, filters, peaks, convolution |
-| [Fitting and optimization](https://docs.nabi-lang.org/packages/optimize/latest) | `optimize` | roots, minima, curve fitting, linear programming |
-| [Differential equations](https://docs.nabi-lang.org/packages/ode/latest) | `ode` | initial value problems, events, stiff systems, boundary value problems |
-| [Derivatives](https://docs.nabi-lang.org/packages/autodiff/latest) | `autodiff` | exact gradients, Jacobians and Taylor series of your own functions |
+| Tutorial                                                                        | Package                  | What it does                                                           |
+| ------------------------------------------------------------------------------- | ------------------------ | ---------------------------------------------------------------------- |
+| [A first data analysis](https://docs.nabi-lang.org/packages/table/latest)       | `table`, `stats`, `plot` | read a CSV file, clean, group, test a difference, plot                 |
+| [Linear algebra](https://docs.nabi-lang.org/packages/linalg/latest)             | `linalg`                 | solve systems, least squares, eigenvalues                              |
+| [Sparse systems](https://docs.nabi-lang.org/packages/sparse/latest)             | `sparse`                 | a 10 000-unknown sparse system, iterative and direct solvers           |
+| [Statistics](https://docs.nabi-lang.org/packages/stats/latest)                  | `stats`                  | distributions, random samples, tests, regression, the bootstrap        |
+| [Signals and spectra](https://docs.nabi-lang.org/packages/signal/latest)        | `signal`                 | FFT, power spectra in noise, filters, peaks, convolution               |
+| [Fitting and optimization](https://docs.nabi-lang.org/packages/optimize/latest) | `optimize`               | roots, minima, curve fitting, linear programming                       |
+| [Differential equations](https://docs.nabi-lang.org/packages/ode/latest)        | `ode`                    | initial value problems, events, stiff systems, boundary value problems |
+| [Derivatives](https://docs.nabi-lang.org/packages/autodiff/latest)              | `autodiff`               | exact gradients, Jacobians and Taylor series of your own functions     |
 
 ## From NumPy, SciPy and pandas
 
-| Python | Nabi |
-|--------|------|
-| `np.array([[1, 2], [3, 4]])` | `let m: Matrix<f64> = [[1, 2], [3, 4]];` |
-| `np.linspace(0, 1, 5)`, `np.arange` | `array::linspace(0.0, 1.0, 5)`, `array::arange(0.0, 1.0, 0.25)` |
-| `a.sum(axis=0)`, `a.argmax()`, `np.allclose(a, b)` | `a.sum_along(0)`, `a.argmax()`, `a.all_close(b)` |
-| `a @ b`, `np.linalg.solve(a, b)` | `a @ b`, `linalg::solve(a, b)` or `a \ b` |
-| `np.linalg.eigh`, `svd`, `cholesky`, `lstsq` | `linalg::eigh`, `svd`, `cholesky`, `lstsq` |
-| `scipy.sparse.csr_matrix`, `spsolve`, `cg` | `sparse::Csr`, `sparse::lu(a).solve(b)`, `sparse::cg` |
-| `jax.grad(f)(x)` | `autodiff::grad(f, x)` or `∇(f)(x)` |
-| `scipy.stats.norm(0, 1).cdf(x)` | `stats::Normal::new(0.0, 1.0).cdf(x)` |
-| `np.mean`, `np.std(x, ddof=1)`, `np.quantile` | `stats::mean`, `stats::std(x, ddof: 1)`, `stats::quantile` |
-| `scipy.stats.ttest_ind`, `linregress` | `stats::ttest_ind`, `stats::ols` |
-| `np.fft.fft`, `rfft`, `scipy.signal.welch` | `signal::fft`, `signal::rfft`, `signal::welch` |
-| `scipy.signal.butter(..., output="sos")`, `sosfiltfilt` | `signal::filter::butter`, `sosfiltfilt` |
-| `scipy.interpolate.CubicSpline`, `make_interp_spline` | `interpolate::cubic_spline`, `make_interp_spline` |
-| `scipy.integrate.quad`, `solve_ivp` | `interpolate::quad` (or `∫(f, a..b)`), `ode::solve_ivp` |
-| `scipy.optimize.minimize`, `curve_fit`, `brentq` | `optimize::minimize`, `curve_fit`, `brentq` |
-| `scipy.special.gamma`, `jv`, `erf` | `special::gamma`, `jv`, `erf` |
-| `pd.read_csv`, `df[df.x > 2]`, `df.groupby("k").agg(...)` | `table::read_csv`, `t.filter(col("x") .> 2)`, `t.group_by(["k"]).agg([...])` |
-| `pd.read_parquet`, `pl.scan_parquet(...).filter(...).collect()` | `table::read_parquet`, `table::scan_parquet(..).filter(..).collect()` |
-| `plt.plot(x, y); plt.savefig("a.svg")` | `plot::axes().line(x, y).save("a.svg")` |
+| Python                                                          | Nabi                                                                         |
+| --------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| `np.array([[1, 2], [3, 4]])`                                    | `let m: Matrix<f64> = [[1, 2], [3, 4]];`                                     |
+| `np.linspace(0, 1, 5)`, `np.arange`                             | `array::linspace(0.0, 1.0, 5)`, `array::arange(0.0, 1.0, 0.25)`              |
+| `a.sum(axis=0)`, `a.argmax()`, `np.allclose(a, b)`              | `a.sum_along(0)`, `a.argmax()`, `a.all_close(b)`                             |
+| `a @ b`, `np.linalg.solve(a, b)`                                | `a @ b`, `linalg::solve(a, b)` or `a \ b`                                    |
+| `np.linalg.eigh`, `svd`, `cholesky`, `lstsq`                    | `linalg::eigh`, `svd`, `cholesky`, `lstsq`                                   |
+| `scipy.sparse.csr_matrix`, `spsolve`, `cg`                      | `sparse::Csr`, `sparse::lu(a).solve(b)`, `sparse::cg`                        |
+| `jax.grad(f)(x)`                                                | `autodiff::grad(f, x)` or `∇(f)(x)`                                          |
+| `scipy.stats.norm(0, 1).cdf(x)`                                 | `stats::Normal::new(0.0, 1.0).cdf(x)`                                        |
+| `np.mean`, `np.std(x, ddof=1)`, `np.quantile`                   | `stats::mean`, `stats::std(x, ddof: 1)`, `stats::quantile`                   |
+| `scipy.stats.ttest_ind`, `linregress`                           | `stats::ttest_ind`, `stats::ols`                                             |
+| `np.fft.fft`, `rfft`, `scipy.signal.welch`                      | `signal::fft`, `signal::rfft`, `signal::welch`                               |
+| `scipy.signal.butter(..., output="sos")`, `sosfiltfilt`         | `signal::filter::butter`, `sosfiltfilt`                                      |
+| `scipy.interpolate.CubicSpline`, `make_interp_spline`           | `interpolate::cubic_spline`, `make_interp_spline`                            |
+| `scipy.integrate.quad`, `solve_ivp`                             | `interpolate::quad` (or `∫(f, a..b)`), `ode::solve_ivp`                      |
+| `scipy.optimize.minimize`, `curve_fit`, `brentq`                | `optimize::minimize`, `curve_fit`, `brentq`                                  |
+| `scipy.special.gamma`, `jv`, `erf`                              | `special::gamma`, `jv`, `erf`                                                |
+| `pd.read_csv`, `df[df.x > 2]`, `df.groupby("k").agg(...)`       | `table::read_csv`, `t.filter(col("x") .> 2)`, `t.group_by(["k"]).agg([...])` |
+| `pd.read_parquet`, `pl.scan_parquet(...).filter(...).collect()` | `table::read_parquet`, `table::scan_parquet(..).filter(..).collect()`        |
+| `plt.plot(x, y); plt.savefig("a.svg")`                          | `plot::axes().line(x, y).save("a.svg")`                                      |
 
 ## Speed
 

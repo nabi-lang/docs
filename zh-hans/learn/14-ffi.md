@@ -222,11 +222,11 @@ cannot grow a list while it is pinned (C may hold its address): call `xs.reserve
 
 裸指针来自 `bare` 层：
 
-| 类型 | C 对应 | null |
-|------|--------|------|
-| `Ptr<T>`      | `T*`        | 否（null 用 `none` 表示） |
-| `ConstPtr<T>` | `const T*`  | 否 |
-| `CPtr<T>`     | `T*`        | 是 |
+| 类型          | C 对应     | null                      |
+| ------------- | ---------- | ------------------------- |
+| `Ptr<T>`      | `T*`       | 否（null 用 `none` 表示） |
+| `ConstPtr<T>` | `const T*` | 否                        |
+| `CPtr<T>`     | `T*`       | 是                        |
 
 基本操作是通过指针的 `read()` / `write()`、`add(n)`（前进 n 个元素）和 `cast::<U>()`。C 堆上的内存来自 `bare::alloc`，要由你自己归还。GC 不管理这部分内存，所以忘记 `dealloc` 就会泄漏。
 

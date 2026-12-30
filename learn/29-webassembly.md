@@ -2,11 +2,11 @@
 
 Nabi builds WebAssembly for three targets. Two run outside a browser, under a WASI runtime such as wasmtime; WASI is the system interface such a runtime gives a module, for files, clocks, sockets and the like. The third runs in a browser, or in Node.js, through a small JavaScript host that comes with the toolchain.
 
-| Target | Builds | Runs under |
-|---|---|---|
-| `wasm32-wasip2` | a WASI preview 2 component, with sockets | wasmtime and other component runtimes |
-| `wasm32-wasip1-threads` | a WASI preview 1 module with threads | wasmtime 46 and earlier, WAMR's iwasm, wasmer |
-| `wasm32-unknown-unknown` | a module for a JavaScript host | browsers and Node.js, through `nabi.mjs` |
+| Target                   | Builds                                   | Runs under                                    |
+| ------------------------ | ---------------------------------------- | --------------------------------------------- |
+| `wasm32-wasip2`          | a WASI preview 2 component, with sockets | wasmtime and other component runtimes         |
+| `wasm32-wasip1-threads`  | a WASI preview 1 module with threads     | wasmtime 46 and earlier, WAMR's iwasm, wasmer |
+| `wasm32-unknown-unknown` | a module for a JavaScript host           | browsers and Node.js, through `nabi.mjs`      |
 
 No target has it all: WASI sockets come only with components, and WASI threads only with preview 1 modules, so a server program picks the one it needs. The toolchain ships the C library and runtime of all three, so a build needs nothing else; running one needs the runtime.
 
@@ -284,14 +284,14 @@ error[E0128]: `ffi::wit` builds a WebAssembly component: it needs `--target wasm
 
 Programs that use files, sockets, threads or processes still build for every target; what a target cannot do fails at run time with `Unsupported`, so a program can check for it and carry on.
 
-| | `wasm32-wasip2` | `wasm32-wasip1-threads` | browser |
-|---|---|---|---|
-| Files | what the runtime grants | what the runtime grants | none |
-| Sockets | yes (`std::net`), when the runtime allows them | only listeners the host passes in (`TcpListener::inherited()`) | none; call `fetch` from JavaScript |
-| Threads | one | yes | one |
-| Processes | none | none | none |
-| Environment | what the runtime passes | what the runtime passes | what `env` gives |
-| Time zones | the host's tz database, when granted | the host's tz database, when granted | UTC and fixed offsets |
+|             | `wasm32-wasip2`                                | `wasm32-wasip1-threads`                                        | browser                            |
+| ----------- | ---------------------------------------------- | -------------------------------------------------------------- | ---------------------------------- |
+| Files       | what the runtime grants                        | what the runtime grants                                        | none                               |
+| Sockets     | yes (`std::net`), when the runtime allows them | only listeners the host passes in (`TcpListener::inherited()`) | none; call `fetch` from JavaScript |
+| Threads     | one                                            | yes                                                            | one                                |
+| Processes   | none                                           | none                                                           | none                               |
+| Environment | what the runtime passes                        | what the runtime passes                                        | what `env` gives                   |
+| Time zones  | the host's tz database, when granted           | the host's tz database, when granted                           | UTC and fixed offsets              |
 
 On one thread, `thread::spawn` panics and `thread::Builder::spawn` throws `Unsupported`; `par::map` and async tasks still work, running on that one thread. `Command` throws `Unsupported` everywhere on wasm, and nothing loads code at run time: plugins and hot reload are for native targets. To build different code for wasm, test `target_family = "wasm"`, or `target_os = "wasi"` and `target_os = "unknown"` for WASI and the browser ([chapter 17](17-conditional-compilation.html)).
 

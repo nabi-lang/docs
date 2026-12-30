@@ -86,12 +86,12 @@ host:      aarch64-apple-darwin
 
 共安装了四个可执行文件。
 
-| 可执行文件 | 作用 |
-|------------|--------------|
-| `nabic`     | 编译器。构建、检查、测试和基准测试工具（[9.1](../spec/refs-lang/009-tools/901-nabic-cli.html)） |
-| `nabi`      | 包与构建前端及各种工具。`nabi.nabion`、依赖、环境、运行、lint、格式化、文档、REPL、Jupyter（[9.10](../spec/refs-lang/009-tools/910-nabi-frontend.html)） |
-| `nabicc`    | C 编译器，也可以作为 `nabi cc` 运行（[9.13](../spec/refs-lang/009-tools/913-c-compiler.html)，[第 14 章](14-ffi.html#c-源代码nabi-cc)） |
-| `nabils`    | 语言服务器（LSP） |
+| 可执行文件 | 作用                                                                                                                                                     |
+| ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `nabic`    | 编译器。构建、检查、测试和基准测试工具（[9.1](../spec/refs-lang/009-tools/901-nabic-cli.html)）                                                          |
+| `nabi`     | 包与构建前端及各种工具。`nabi.nabion`、依赖、环境、运行、lint、格式化、文档、REPL、Jupyter（[9.10](../spec/refs-lang/009-tools/910-nabi-frontend.html)） |
+| `nabicc`   | C 编译器，也可以作为 `nabi cc` 运行（[9.13](../spec/refs-lang/009-tools/913-c-compiler.html)，[第 14 章](14-ffi.html#c-源代码nabi-cc)）                  |
+| `nabils`   | 语言服务器（LSP）                                                                                                                                        |
 
 ### 管理工具链
 

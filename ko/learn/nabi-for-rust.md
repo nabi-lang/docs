@@ -415,17 +415,17 @@ Package { name: "app", version: "0.1.0", toolchain: "0.1", deps: {
 } }
 ```
 
-| Cargo | Nabi |
-|---|---|
-| `cargo new app`, `cargo new --lib geom` | `nabi new app`, `nabi new --lib geom` |
-| `cargo build`, `cargo run`, `cargo check` | `nabi build`, `nabi run`, `nabi check` |
-| `cargo test`, `cargo bench` | `nabi test`, `nabi bench` |
-| `cargo fmt`, `cargo clippy` | `nabi fmt`, `nabi lint` |
-| `cargo doc` | `nabi doc` |
-| `cargo add serde`, `cargo update` | `nabi add json`, `nabi update` |
-| `cargo install`, `cargo publish` | `nabi install`, `nabi publish` |
-| `rustup toolchain install` | `nabi toolchain install` |
-| `[features]`, `--features` | `nabi.nabion`의 `features:`, `--features`([18장](18-features-and-publishing.html)) |
+| Cargo                                     | Nabi                                                                               |
+| ----------------------------------------- | ---------------------------------------------------------------------------------- |
+| `cargo new app`, `cargo new --lib geom`   | `nabi new app`, `nabi new --lib geom`                                              |
+| `cargo build`, `cargo run`, `cargo check` | `nabi build`, `nabi run`, `nabi check`                                             |
+| `cargo test`, `cargo bench`               | `nabi test`, `nabi bench`                                                          |
+| `cargo fmt`, `cargo clippy`               | `nabi fmt`, `nabi lint`                                                            |
+| `cargo doc`                               | `nabi doc`                                                                         |
+| `cargo add serde`, `cargo update`         | `nabi add json`, `nabi update`                                                     |
+| `cargo install`, `cargo publish`          | `nabi install`, `nabi publish`                                                     |
+| `rustup toolchain install`                | `nabi toolchain install`                                                           |
+| `[features]`, `--features`                | `nabi.nabion`의 `features:`, `--features`([18장](18-features-and-publishing.html)) |
 
 `nabi fmt`는 들여쓰기, 줄 끝 공백, 빈 줄을 고치고, 모듈 맨 위의 `mod` / `use` 줄을 `pub mod`, `mod`, `pub use`, `use` 묶음으로 정렬합니다. 토큰과 한 줄 안의 간격은 쓴 그대로 둡니다. 테스트는 패키지 어디에 있든 `#[test]` 함수이고, `#[cfg(test)] mod tests`로 감쌀 필요가 없습니다. 보통 빌드에서는 빠지고, `nabi test`는 테스트마다 따로 프로세스를 띄우므로 하나가 panic이 나도 나머지는 계속 돕니다.
 
@@ -446,38 +446,38 @@ println(gcd(12, 18));
 
 ## Rust 관용구를 Nabi로
 
-| Rust | Nabi |
-|---|---|
-| `let mut x = 0;` | `let x = 0;` |
-| `let x = x.trim();` (shadowing) | `let x = x.trim();` |
-| `&T`, `&mut T` 매개변수 | `T`(구조체는 복사본, `List`는 같은 객체), `ref p: T` |
-| `&mut self` | `ref self` |
-| `for x in xs.iter_mut()` | `for ref x in xs` |
-| 다시 쓰려고 `x.clone()` | 필요 없음: 구조체는 복사됨. 따로 둘 `List`에는 `.clone()` |
-| `Box<dyn Trait>`, `Vec<Box<dyn Trait>>` | `any Trait`, `List<any Trait>` |
-| `fn f(x: impl Trait)` | `fn f(x: some Trait)` |
-| `fn f() -> impl Trait` | `fn f() -> some Trait` |
-| `type X = impl Trait;` | `type X = some Trait;` |
-| `impl Fn(i32) -> i32`, `Box<dyn FnMut()>` | `some fn(i32) -> i32`, `fn(i32) -> i32`, `fn()` |
-| `move \|\| ..` | `[move x] \|\| ..` |
-| 캡처한 지역 변수를 바꾸는 클로저 | `[ref x] \|\| { x += 1; }` |
-| `Option<T>`, `Some(x)`, `None` | `T?`, `x`, `none` |
-| `opt.unwrap_or(d)`, `opt.map(\|v\| v.f())` | `opt ?? d`, `opt?.f()` |
-| `if let Some(x) = opt` | `if let x = opt` |
-| `fn f() -> Result<T, E>` | `fn f() throws -> T` |
-| `f()?`, `f().unwrap()`, `f().ok()` | `try f()`, `try! f()`, `try? f()` |
-| `Err("msg".into())`, `anyhow!("msg")` | `throw "msg"` |
-| `match r { Ok(v) => v, Err(e) => .. }` | `try f() catch e { .. }` |
-| `impl Drop` + 스코프 끝 | `using x = e;`, 파일은 `try f.close()` |
-| `Vec<T>`, `HashMap<K, V>`, `HashSet<T>` | `List<T>`, `Dict<K, V>`, `Set<T>` |
-| `vec![1, 2]`, `String`, `&str` | `[1, 2]`, `str`(문자열 타입은 하나) |
-| `println!("{x:?}")`, `format!(..)` | `println(f"{x:?}")`, `f".."` |
-| `assert_eq!(a, b)` | `assert_eq(a, b)` |
-| `x as i64`, `i64::from(x)` | `x as i64`, `x.into()` |
-| `u8::try_from(x)?` | `try x.try_into::<u8>()` |
-| `x.rem_euclid(n)` | `x %% n` |
-| `crate::a::b`, `super::c`, `pub(crate)` | `pkg::a::b`, `sup::c`, `pub(pkg)` |
-| `macro_rules! m` | `#[impl_macro(m)] @macro { .. }` |
-| `fut.await`, `tokio::spawn` | `await fut`, `task::spawn` |
-| `rayon` `par_iter().map(..)` | `par::map(xs, ..)` |
-| `struct P { x: i32, y: i32 }` | `struct P { x: i32; y: i32; }` |
+| Rust                                       | Nabi                                                      |
+| ------------------------------------------ | --------------------------------------------------------- |
+| `let mut x = 0;`                           | `let x = 0;`                                              |
+| `let x = x.trim();` (shadowing)            | `let x = x.trim();`                                       |
+| `&T`, `&mut T` 매개변수                    | `T`(구조체는 복사본, `List`는 같은 객체), `ref p: T`      |
+| `&mut self`                                | `ref self`                                                |
+| `for x in xs.iter_mut()`                   | `for ref x in xs`                                         |
+| 다시 쓰려고 `x.clone()`                    | 필요 없음: 구조체는 복사됨. 따로 둘 `List`에는 `.clone()` |
+| `Box<dyn Trait>`, `Vec<Box<dyn Trait>>`    | `any Trait`, `List<any Trait>`                            |
+| `fn f(x: impl Trait)`                      | `fn f(x: some Trait)`                                     |
+| `fn f() -> impl Trait`                     | `fn f() -> some Trait`                                    |
+| `type X = impl Trait;`                     | `type X = some Trait;`                                    |
+| `impl Fn(i32) -> i32`, `Box<dyn FnMut()>`  | `some fn(i32) -> i32`, `fn(i32) -> i32`, `fn()`           |
+| `move \|\| ..`                             | `[move x] \|\| ..`                                        |
+| 캡처한 지역 변수를 바꾸는 클로저           | `[ref x] \|\| { x += 1; }`                                |
+| `Option<T>`, `Some(x)`, `None`             | `T?`, `x`, `none`                                         |
+| `opt.unwrap_or(d)`, `opt.map(\|v\| v.f())` | `opt ?? d`, `opt?.f()`                                    |
+| `if let Some(x) = opt`                     | `if let x = opt`                                          |
+| `fn f() -> Result<T, E>`                   | `fn f() throws -> T`                                      |
+| `f()?`, `f().unwrap()`, `f().ok()`         | `try f()`, `try! f()`, `try? f()`                         |
+| `Err("msg".into())`, `anyhow!("msg")`      | `throw "msg"`                                             |
+| `match r { Ok(v) => v, Err(e) => .. }`     | `try f() catch e { .. }`                                  |
+| `impl Drop` + 스코프 끝                    | `using x = e;`, 파일은 `try f.close()`                    |
+| `Vec<T>`, `HashMap<K, V>`, `HashSet<T>`    | `List<T>`, `Dict<K, V>`, `Set<T>`                         |
+| `vec![1, 2]`, `String`, `&str`             | `[1, 2]`, `str`(문자열 타입은 하나)                       |
+| `println!("{x:?}")`, `format!(..)`         | `println(f"{x:?}")`, `f".."`                              |
+| `assert_eq!(a, b)`                         | `assert_eq(a, b)`                                         |
+| `x as i64`, `i64::from(x)`                 | `x as i64`, `x.into()`                                    |
+| `u8::try_from(x)?`                         | `try x.try_into::<u8>()`                                  |
+| `x.rem_euclid(n)`                          | `x %% n`                                                  |
+| `crate::a::b`, `super::c`, `pub(crate)`    | `pkg::a::b`, `sup::c`, `pub(pkg)`                         |
+| `macro_rules! m`                           | `#[impl_macro(m)] @macro { .. }`                          |
+| `fut.await`, `tokio::spawn`                | `await fut`, `task::spawn`                                |
+| `rayon` `par_iter().map(..)`               | `par::map(xs, ..)`                                        |
+| `struct P { x: i32, y: i32 }`              | `struct P { x: i32; y: i32; }`                            |

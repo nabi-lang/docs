@@ -12,19 +12,19 @@ nabi audit
 
 The exit status says what it found:
 
-| Status | Meaning |
-|--------|---------|
-| 0 | No advisory applies. |
-| 1 | At least one does. |
-| 2 | The check could not run: no network and no cached list, an unreadable lock file, or an error from the registry. The message says which. |
+| Status | Meaning                                                                                                                                 |
+| ------ | --------------------------------------------------------------------------------------------------------------------------------------- |
+| 0      | No advisory applies.                                                                                                                    |
+| 1      | At least one does.                                                                                                                      |
+| 2      | The check could not run: no network and no cached list, an unreadable lock file, or an error from the registry. The message says which. |
 
 The list is fetched once, with one request per registry, and kept for an hour under `$NABI_HOME/cache/advisories`. `--offline` uses that copy whatever its age, and a failed fetch falls back to it.
 
-| Flag | Effect |
-|------|--------|
-| `--json` | One JSON object per line: a record per finding, one per package not checked, then a summary. Same as `--format json`. |
-| `--ignore <id>` | Skip an advisory, by its id (`NABI-2026-0001`) or an alias (`CVE-..`, `GHSA-..`). Repeat it for more. |
-| `--offline` | Use only the cached list. |
+| Flag            | Effect                                                                                                                |
+| --------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `--json`        | One JSON object per line: a record per finding, one per package not checked, then a summary. Same as `--format json`. |
+| `--ignore <id>` | Skip an advisory, by its id (`NABI-2026-0001`) or an alias (`CVE-..`, `GHSA-..`). Repeat it for more.                 |
+| `--offline`     | Use only the cached list.                                                                                             |
 
 In CI, run it after the build; a status of 1 fails the job:
 

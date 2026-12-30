@@ -39,12 +39,12 @@ pub fn show(s: str) -> str { s }
 
 feature 리스트의 각 항목은 다음 중 하나입니다.
 
-| 항목        | 켜는 것                                                             |
-|-------------|---------------------------------------------------------------------|
-| `"circle"`  | 이 패키지의 다른 feature                                            |
-| `"dep:fancy"` | 선택 의존성 `fancy`                                               |
-| `"http/tls"` | 의존성 `http`의 feature `tls`(`http`가 선택 의존성이면 `http` 자체도) |
-| `"http?/tls"` | `http`의 feature `tls`. 다른 무언가가 이미 `http`를 켰을 때만   |
+| 항목          | 켜는 것                                                               |
+| ------------- | --------------------------------------------------------------------- |
+| `"circle"`    | 이 패키지의 다른 feature                                              |
+| `"dep:fancy"` | 선택 의존성 `fancy`                                                   |
+| `"http/tls"`  | 의존성 `http`의 feature `tls`(`http`가 선택 의존성이면 `http` 자체도) |
+| `"http?/tls"` | `http`의 feature `tls`. 다른 무언가가 이미 `http`를 켰을 때만         |
 
 - `default`는 사용자가 끄지 않는 한 켜져 있는 보통의 feature입니다.
 - 선택 의존성(`optional: true`)은 켜진 feature가 `dep:`이나 `<dep>/<f>`로 가리킬 때만 빌드에 들어갑니다. 자기 이름의 feature가 저절로 생기지는 않습니다. 어떤 feature도 켜지 않는 선택 의존성은 에러입니다. `nabi add fancy --path ../fancy --optional`은 의존성과 `"fancy": ["dep:fancy"]` feature를 함께 씁니다.

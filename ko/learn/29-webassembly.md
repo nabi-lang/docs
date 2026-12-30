@@ -2,11 +2,11 @@
 
 Nabi는 세 가지 타깃으로 WebAssembly를 빌드합니다. 둘은 브라우저 밖에서 wasmtime 같은 WASI 런타임 아래에서 돕니다. WASI는 그런 런타임이 모듈에 주는 시스템 인터페이스로, 파일, 시계, 소켓 같은 것을 다룹니다. 나머지 하나는 toolchain에 들어 있는 작은 JavaScript 호스트를 거쳐 브라우저나 Node.js에서 돕니다.
 
-| 타깃 | 빌드 결과 | 실행 환경 |
-|---|---|---|
-| `wasm32-wasip2` | 소켓이 있는 WASI preview 2 컴포넌트 | wasmtime과 그 밖의 컴포넌트 런타임 |
-| `wasm32-wasip1-threads` | 스레드가 있는 WASI preview 1 모듈 | wasmtime 46 이하, WAMR의 iwasm, wasmer |
-| `wasm32-unknown-unknown` | JavaScript 호스트용 모듈 | `nabi.mjs`를 거쳐 브라우저와 Node.js |
+| 타깃                     | 빌드 결과                           | 실행 환경                              |
+| ------------------------ | ----------------------------------- | -------------------------------------- |
+| `wasm32-wasip2`          | 소켓이 있는 WASI preview 2 컴포넌트 | wasmtime과 그 밖의 컴포넌트 런타임     |
+| `wasm32-wasip1-threads`  | 스레드가 있는 WASI preview 1 모듈   | wasmtime 46 이하, WAMR의 iwasm, wasmer |
+| `wasm32-unknown-unknown` | JavaScript 호스트용 모듈            | `nabi.mjs`를 거쳐 브라우저와 Node.js   |
 
 모든 것을 갖춘 타깃은 없습니다. WASI 소켓은 컴포넌트에만, WASI 스레드는 preview 1 모듈에만 있으므로 서버 프로그램은 필요한 쪽을 고릅니다. toolchain에 세 타깃의 C 라이브러리와 런타임이 모두 들어 있어서 빌드에는 다른 것이 필요 없고, 실행에는 런타임이 필요합니다.
 
@@ -284,14 +284,14 @@ error[E0128]: `ffi::wit` builds a WebAssembly component: it needs `--target wasm
 
 파일, 소켓, 스레드, 프로세스를 쓰는 프로그램도 모든 타깃에서 빌드됩니다. 타깃이 할 수 없는 일은 실행 중에 `Unsupported`로 실패하므로, 프로그램은 그것을 확인하고 계속할 수 있습니다.
 
-| | `wasm32-wasip2` | `wasm32-wasip1-threads` | 브라우저 |
-|---|---|---|---|
-| 파일 | 런타임이 허락한 것 | 런타임이 허락한 것 | 없음 |
-| 소켓 | 있음(`std::net`), 런타임이 허락할 때 | 호스트가 넘긴 listener만(`TcpListener::inherited()`) | 없음. JavaScript에서 `fetch`를 부름 |
-| 스레드 | 하나 | 있음 | 하나 |
-| 프로세스 | 없음 | 없음 | 없음 |
-| 환경 변수 | 런타임이 넘긴 것 | 런타임이 넘긴 것 | `env`로 준 것 |
-| 시간대 | 허락받았을 때 호스트의 tz 데이터베이스 | 허락받았을 때 호스트의 tz 데이터베이스 | UTC와 고정 오프셋 |
+|           | `wasm32-wasip2`                        | `wasm32-wasip1-threads`                              | 브라우저                            |
+| --------- | -------------------------------------- | ---------------------------------------------------- | ----------------------------------- |
+| 파일      | 런타임이 허락한 것                     | 런타임이 허락한 것                                   | 없음                                |
+| 소켓      | 있음(`std::net`), 런타임이 허락할 때   | 호스트가 넘긴 listener만(`TcpListener::inherited()`) | 없음. JavaScript에서 `fetch`를 부름 |
+| 스레드    | 하나                                   | 있음                                                 | 하나                                |
+| 프로세스  | 없음                                   | 없음                                                 | 없음                                |
+| 환경 변수 | 런타임이 넘긴 것                       | 런타임이 넘긴 것                                     | `env`로 준 것                       |
+| 시간대    | 허락받았을 때 호스트의 tz 데이터베이스 | 허락받았을 때 호스트의 tz 데이터베이스               | UTC와 고정 오프셋                   |
 
 스레드가 하나인 타깃에서 `thread::spawn`은 panic을 일으키고 `thread::Builder::spawn`은 `Unsupported`를 던집니다. `par::map`과 async 태스크는 그 스레드 하나에서 그대로 동작합니다. wasm에서는 어디서나 `Command`가 `Unsupported`를 던지고, 실행 중에 코드를 불러오는 것도 없습니다. 플러그인과 핫 리로드는 네이티브 타깃용입니다. wasm용으로 다른 코드를 빌드하려면 `target_family = "wasm"`을, WASI와 브라우저를 나누려면 `target_os = "wasi"`와 `target_os = "unknown"`을 검사합니다([17장](17-conditional-compilation.html)).
 
