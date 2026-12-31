@@ -23,6 +23,22 @@ warning[E0131]: use of deprecated function `wrap`
    = note: `#[warn(deprecated)]` on by default
 ```
 
+## 릴리스가 무엇을 깨뜨리는지 확인하기
+
+`nabi compat`은 패키지의 공개 API를 마지막으로 공개한 버전과 비교해, 쓰는 쪽에서 깨지는 것을 보여 줍니다(다른 버전과 비교하려면 `--against <version>`).
+
+```text
+$ nabi compat
+   Comparing the public API with units 0.2.1
+units::constants::codata: function removed
+    old: pub fn codata() -> List<Codata>
+
+1 breaking change since units 0.2.1, 1 addition
+breaking: next version must be at least 0.3.0
+```
+
+`nabi publish`도 먼저 같은 검사를 합니다. 사용자가 업데이트로 받게 될 버전에 깨지는 변경이 있으면 멈춥니다. 버전을 올리거나, 그래도 공개하려면 `--allow-breaking`을 붙이세요.
+
 ## 자랄 여지 남기기
 
 자랄 여지를 남기는 속성이 둘 있습니다. enum에 `#[non_exhaustive]`를 붙이면 다른 패키지의 `match`는 `_ =>`로 끝나야 하므로 나중에 변형을 더할 수 있습니다. struct에 붙이면 필드를 더할 수 있는 레코드가 됩니다. 다른 패키지는 여전히 리터럴로 값을 만들고 기본값이 있는 필드는 생략할 수 있지만, 그 struct에 대한 패턴은 `..`로 끝나야 합니다. 나중에 더하는 필드에는 모두 기본값을 주어야 그런 리터럴이 계속 컴파일됩니다.

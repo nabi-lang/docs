@@ -107,7 +107,7 @@ Secret { len: 32, .. } true
 
 ## TLS：`net::tls`
 
-`tls::Client::new(stream, server_name)` 在已開啟的 `TcpStream` 上執行 TLS 1.3 交握，依照作業系統的信任存放區檢查伺服器的憑證鏈及其名稱，並回傳一個連線，具有與 socket 相同的 `read` / `write_all` / `read_to_end` 方法。使用預設設定時，交握會提供 X25519MLKEM768 後量子混合方案。TLS 1.2 及更舊的版本會被拒絕。
+`tls::Client::new(stream, server_name)` 在已開啟的 `TcpStream` 上執行 TLS 1.3 交握，依照作業系統的信任存放區檢查伺服器的憑證鏈及其名稱，並回傳一個連線，具有與 socket 相同的 `read` / `write_all` / `read_to_end` 方法。使用預設設定時，交握會先提供 X25519MLKEM768 後量子混合方案，並為不支援它的伺服器提供 X25519、P-256 和 P-384。TLS 1.2 及更舊的版本會被拒絕。
 
 ```nabi norun
 use std::net::{tcp_connect, tls};
@@ -183,7 +183,7 @@ server read 4 bytes, SNI localhost
 
 ## 小結
 
-- `core::crypto` 提供 SHA-2 / SHA-3、HMAC、HKDF、AEAD、X25519、ML-KEM、Ed25519、ECDSA 和 RSA。位元組引數接受任何 `AsBytes` 值；私密金鑰是保存在秘密儲存區中的有型別值。
+- `core::crypto` 提供 SHA-2 / SHA-3、HMAC、HKDF、AEAD、X25519、P-256 和 P-384 上的 ECDH、ML-KEM、Ed25519、ECDSA 和 RSA。位元組引數接受任何 `AsBytes` 值；私密金鑰是保存在秘密儲存區中的有型別值。
 - 亂數只來自 `std::random`（`bytes(n)`、`fill(buf)`、`secret(n)`），並以引數傳入。
 - 金鑰以 `Secret` 回傳，會被 `wipe()`、`using` 或在被回收時清除。
 - 用 `constant_time_eq` 或 `Hmac::verify` 比較秘密值，絕不用 `==`。

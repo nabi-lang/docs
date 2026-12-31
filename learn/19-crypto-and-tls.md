@@ -107,7 +107,7 @@ Copying a secret's bytes into an ordinary object (`as_bytes().to_list()`, a `str
 
 ## TLS: `net::tls`
 
-`tls::Client::new(stream, server_name)` runs a TLS 1.3 handshake over an open `TcpStream`, checks the server's certificate chain against the OS trust store and its name, and returns a connection with the same `read` / `write_all` / `read_to_end` methods as the socket. With the default config the handshake offers the X25519MLKEM768 post-quantum hybrid. TLS 1.2 and older are refused.
+`tls::Client::new(stream, server_name)` runs a TLS 1.3 handshake over an open `TcpStream`, checks the server's certificate chain against the OS trust store and its name, and returns a connection with the same `read` / `write_all` / `read_to_end` methods as the socket. With the default config the handshake offers the X25519MLKEM768 post-quantum hybrid, then X25519, P-256 and P-384 for servers without it. TLS 1.2 and older are refused.
 
 ```nabi norun
 use std::net::{tcp_connect, tls};
@@ -183,7 +183,7 @@ server read 4 bytes, SNI localhost
 
 ## Summary
 
-- `core::crypto` has SHA-2 / SHA-3, HMAC, HKDF, AEAD, X25519, ML-KEM, Ed25519, ECDSA and RSA. Byte arguments take any `AsBytes` value; private keys are typed values in secret storage.
+- `core::crypto` has SHA-2 / SHA-3, HMAC, HKDF, AEAD, X25519, ECDH on P-256 and P-384, ML-KEM, Ed25519, ECDSA and RSA. Byte arguments take any `AsBytes` value; private keys are typed values in secret storage.
 - Randomness comes only from `std::random` (`bytes(n)`, `fill(buf)`, `secret(n)`) and is passed in.
 - Keys come back as `Secret`, which is wiped by `wipe()`, by `using`, or when it is collected.
 - Compare secrets with `constant_time_eq` or `Hmac::verify`, never `==`.

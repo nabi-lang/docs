@@ -238,7 +238,7 @@ println(f"{r.status} {r.headers.get("content-type") ?? "-"}");
 println(try await r.body.text());
 ```
 
-伺服器：由一個 `async fn` 處理每個請求，每個請求各在自己的任務中執行。
+伺服器：由一個 `async fn` 處理每個請求，可以同時處理多個請求。
 
 ```nabi norun
 use http::{Request, Response};

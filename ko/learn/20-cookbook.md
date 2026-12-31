@@ -238,7 +238,7 @@ println(f"{r.status} {r.headers.get("content-type") ?? "-"}");
 println(try await r.body.text());
 ```
 
-서버 쪽입니다. `async fn` 하나가 모든 요청을 처리하고, 요청마다 자기 task에서 실행됩니다.
+서버 쪽입니다. `async fn` 하나가 모든 요청을 처리하고, 여러 요청을 동시에 처리합니다.
 
 ```nabi norun
 use http::{Request, Response};

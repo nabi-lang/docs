@@ -107,7 +107,7 @@ Secret { len: 32, .. } true
 
 ## TLS：`net::tls`
 
-`tls::Client::new(stream, server_name)` 在一个已打开的 `TcpStream` 上运行 TLS 1.3 握手，用操作系统的信任库和服务器名检查服务器的证书链，并返回一个连接，它的 `read` / `write_all` / `read_to_end` 方法与套接字相同。使用默认配置时，握手会提供 X25519MLKEM768 后量子混合方案。TLS 1.2 及更早的版本会被拒绝。
+`tls::Client::new(stream, server_name)` 在一个已打开的 `TcpStream` 上运行 TLS 1.3 握手，用操作系统的信任库和服务器名检查服务器的证书链，并返回一个连接，它的 `read` / `write_all` / `read_to_end` 方法与套接字相同。使用默认配置时，握手会先提供 X25519MLKEM768 后量子混合方案，并为不支持它的服务器提供 X25519、P-256 和 P-384。TLS 1.2 及更早的版本会被拒绝。
 
 ```nabi norun
 use std::net::{tcp_connect, tls};
@@ -183,7 +183,7 @@ server read 4 bytes, SNI localhost
 
 ## 小结
 
-- `core::crypto` 提供 SHA-2 / SHA-3、HMAC、HKDF、AEAD、X25519、ML-KEM、Ed25519、ECDSA 和 RSA。字节参数接受任意 `AsBytes` 值；私钥是保存在秘密存储中的带类型值。
+- `core::crypto` 提供 SHA-2 / SHA-3、HMAC、HKDF、AEAD、X25519、P-256 和 P-384 上的 ECDH、ML-KEM、Ed25519、ECDSA 和 RSA。字节参数接受任意 `AsBytes` 值；私钥是保存在秘密存储中的带类型值。
 - 随机性只来自 `std::random`（`bytes(n)`、`fill(buf)`、`secret(n)`），并以参数传入。
 - 密钥以 `Secret` 返回，可以通过 `wipe()`、`using` 清除，或在被回收时清除。
 - 用 `constant_time_eq` 或 `Hmac::verify` 比较秘密，绝不要用 `==`。
