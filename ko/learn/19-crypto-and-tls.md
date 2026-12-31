@@ -107,7 +107,7 @@ Secret { len: 32, .. } true
 
 ## TLS: `net::tls`
 
-`tls::Client::new(stream, server_name)`은 열린 `TcpStream` 위에서 TLS 1.3 핸드셰이크를 실행합니다. 서버의 인증서 체인을 OS 신뢰 저장소와 서버 이름으로 검사한 뒤 연결을 돌려줍니다. 이 연결에는 소켓과 같은 `read` / `write_all` / `read_to_end` 메서드가 있습니다. 기본 설정에서 핸드셰이크는 X25519MLKEM768 양자 내성 하이브리드를 제안합니다. TLS 1.2 이하는 거부합니다.
+`tls::Client::new(stream, server_name)`은 열린 `TcpStream` 위에서 TLS 1.3 핸드셰이크를 실행합니다. 서버의 인증서 체인을 OS 신뢰 저장소와 서버 이름으로 검사한 뒤 연결을 돌려줍니다. 이 연결에는 소켓과 같은 `read` / `write_all` / `read_to_end` 메서드가 있습니다. 기본 설정에서 핸드셰이크는 X25519MLKEM768 양자 내성 하이브리드를 먼저 제안하고, 이를 모르는 서버를 위해 X25519, P-256, P-384도 제안합니다. TLS 1.2 이하는 거부합니다.
 
 ```nabi norun
 use std::net::{tcp_connect, tls};
@@ -183,7 +183,7 @@ server read 4 bytes, SNI localhost
 
 ## 요약
 
-- `core::crypto`에는 SHA-2 / SHA-3, HMAC, HKDF, AEAD, X25519, ML-KEM, Ed25519, ECDSA, RSA가 있습니다. 바이트 인자는 `AsBytes` 값이면 무엇이든 받고, 개인 키는 비밀 저장소에 있는 타입 있는 값입니다.
+- `core::crypto`에는 SHA-2 / SHA-3, HMAC, HKDF, AEAD, X25519, P-256과 P-384의 ECDH, ML-KEM, Ed25519, ECDSA, RSA가 있습니다. 바이트 인자는 `AsBytes` 값이면 무엇이든 받고, 개인 키는 비밀 저장소에 있는 타입 있는 값입니다.
 - 난수는 오직 `std::random`(`bytes(n)`, `fill(buf)`, `secret(n)`)에서 얻어 인자로 넘깁니다.
 - 키는 `Secret`으로 돌아오고, `wipe()`나 `using`으로, 또는 수집될 때 지워집니다.
 - 비밀은 `==`가 아니라 `constant_time_eq`나 `Hmac::verify`로 비교합니다.

@@ -23,6 +23,22 @@ warning[E0131]: use of deprecated function `wrap`
    = note: `#[warn(deprecated)]` on by default
 ```
 
+## Checking what a release breaks
+
+`nabi compat` compares the public API of your package with the last version you published and lists what breaks its users (`--against <version>` picks another one):
+
+```text
+$ nabi compat
+   Comparing the public API with units 0.2.1
+units::constants::codata: function removed
+    old: pub fn codata() -> List<Codata>
+
+1 breaking change since units 0.2.1, 1 addition
+breaking: next version must be at least 0.3.0
+```
+
+`nabi publish` runs the same check first. It stops when a version that users take as an update has breaking changes; raise the version, or publish it all the same with `--allow-breaking`.
+
 ## Leaving room to grow
 
 Two attributes keep room to grow. `#[non_exhaustive]` on an enum makes a `match` in other packages end with `_ =>`, so you can add variants later. On a struct, it marks a record you may add fields to: other packages still build it with a literal, leaving out fields that have defaults, but a pattern on it ends in `..`. Give every field you add later a default, so those literals keep compiling.

@@ -23,6 +23,22 @@ warning[E0131]: use of deprecated function `wrap`
    = note: `#[warn(deprecated)]` on by default
 ```
 
+## 检查一次发布会破坏什么
+
+`nabi compat` 把包的公开 API 与你上次发布的版本比较，列出会破坏使用者代码的改动（用 `--against <version>` 可与其他版本比较）：
+
+```text
+$ nabi compat
+   Comparing the public API with units 0.2.1
+units::constants::codata: function removed
+    old: pub fn codata() -> List<Codata>
+
+1 breaking change since units 0.2.1, 1 addition
+breaking: next version must be at least 0.3.0
+```
+
+`nabi publish` 也会先做同样的检查。如果使用者会当作更新取得的版本含有破坏性改动，它就会停下；请提高版本号，或加上 `--allow-breaking` 仍然发布。
+
 ## 为扩展留出余地
 
 有两个属性可以为以后的扩展留出余地。枚举上的 `#[non_exhaustive]` 使其他包中的 `match` 必须以 `_ =>` 结尾，这样你以后可以添加变体。用在结构体上时，它表示一个以后可能添加字段的记录：其他包仍然可以用字面量构造它，省略有默认值的字段，但对它的模式必须以 `..` 结尾。以后添加的每个字段都要给默认值，这样那些字面量才能继续编译。

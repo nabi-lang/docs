@@ -23,6 +23,22 @@ warning[E0131]: use of deprecated function `wrap`
    = note: `#[warn(deprecated)]` on by default
 ```
 
+## 檢查一次發布會破壞什麼
+
+`nabi compat` 把套件的公開 API 與你上次發布的版本比較，列出會破壞使用者程式碼的改動（用 `--against <version>` 可與其他版本比較）：
+
+```text
+$ nabi compat
+   Comparing the public API with units 0.2.1
+units::constants::codata: function removed
+    old: pub fn codata() -> List<Codata>
+
+1 breaking change since units 0.2.1, 1 addition
+breaking: next version must be at least 0.3.0
+```
+
+`nabi publish` 也會先做同樣的檢查。如果使用者會當作更新取得的版本含有破壞性改動，它就會停下；請提高版本號，或加上 `--allow-breaking` 仍然發布。
+
 ## 為擴充保留空間
 
 有兩個屬性可以為日後的擴充保留空間。列舉上的 `#[non_exhaustive]` 會讓其他套件中的 `match` 必須以 `_ =>` 結尾，這樣你之後就能加入變體。用在結構上時，它表示這是一筆之後可能加入欄位的紀錄：其他套件仍可用字面值建構它，並省略有預設值的欄位，但對它的模式必須以 `..` 結尾。之後加入的每個欄位都要給預設值，那些字面值才能繼續編譯。

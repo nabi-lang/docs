@@ -238,7 +238,7 @@ println(f"{r.status} {r.headers.get("content-type") ?? "-"}");
 println(try await r.body.text());
 ```
 
-A server: one `async fn` handles every request, each in its own task.
+A server: one `async fn` handles every request, many of them at once.
 
 ```nabi norun
 use http::{Request, Response};
